@@ -403,7 +403,7 @@
       ${LZ.user ? it('save', 'Save') : ''}
       ${it('report', 'Report')}
       ${mine ? it('del', 'Delete') : ''}
-      ${LZ.modRole() ? html`<li class="post-submenu">Mod<span class="post-menu-arrow">»</span><ul>${id === T ? html`${it('mod:pin', 'Pin / unpin')}${it('mod:lock', 'Lock / unlock')}` : ''}${it('mod:del', 'Delete for everyone')}${p && p.is_anon ? it('mod:banPoster', 'Ban poster') : p && p.user_id != null ? it('mod:banUser', 'Ban user') : ''}</ul></li>` : ''}
+      ${LZ.modRole() ? html`<li class="post-submenu">Mod<span class="post-menu-arrow">»</span><ul>${id === T && ['owner', 'admin'].includes(LZ.modRole()) ? html`${it('mod:pin', 'Pin / unpin')}${it('mod:lock', 'Lock / unlock')}` : ''}${it('mod:del', 'Delete for everyone')}${p && p.is_anon ? it('mod:banPoster', 'Ban poster') : p && p.user_id != null ? it('mod:banUser', 'Ban user') : ''}</ul></li>` : ''}
     </ul>`);
     const r = btn.getBoundingClientRect();
     menu.style.top = r.top + scrollY + 'px';

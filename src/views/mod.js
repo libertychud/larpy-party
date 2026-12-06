@@ -72,7 +72,7 @@
   // ---------- doing things ----------
   const mod = (path, fields) => LZ.api.mod(path, fields);
   const done = (r, okMsg) => LZ.result(r, (r.data && r.data.status) || okMsg || 'Done.');
-  const reload = () => onMod() && LZ.refresh();
+  const reload = () => LZ.refresh();
 
   // button → endpoint and the form field the id goes in
   const ACTS = {
@@ -87,6 +87,8 @@
     'approve-avatar': { field: 'user_id', ok: 'Picture approved.' },
     'reject-avatar': { field: 'user_id', ok: 'Picture rejected.' },
     'remove-keyword': { field: 'keyword_id', ok: 'Keyword removed.' },
+    'approve-article-media': { field: 'article_id', ok: 'Media approved.' },
+    'reject-article-media': { field: 'article_id', ok: 'Media rejected.' },
     dismiss: { path: 'resolve-report', field: 'rid', extra: { reward_bad_faith: 0 }, ok: 'Report dismissed.' },
     'bad-faith': { path: 'resolve-report', field: 'rid', extra: { reward_bad_faith: 1 }, ok: 'Report marked bad-faith.' },
     'delete-post': {

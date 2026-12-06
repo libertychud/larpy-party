@@ -31,14 +31,15 @@
     if (!r.ok) return LZ.failed(app, r);
     const { article: a, comments = [], reactions = {} } = r.data;
     document.title = a.title + ' - LibertyParty';
-    const m = a.media_path && a.media_approved !== 0 ? LZ.upload(a.media_path) : null;
+    const waiting = a.media_path && a.media_approved === 0;
+    const m = a.media_path && (!waiting || LZ.modRole()) ? LZ.upload(a.media_path) : null;
     LZ.render(
       app,
       html`${header('Articles', '')}
       <div class="banner">Reading an article <a class="unimportant" href="/articles">[Return]</a></div>
       <div class="ban lz-article"><h2>${a.title}</h2>
-        <p class="intro">by <span class="name">${a.author_name || 'Anonymous'}</span> ${LZ.vtime(a.created_at)}${a.category ? html` <span class="unimportant">[${a.category}]</span>` : ''}${LZ.modRole() ? html` <span class="unimportant">[<a href="#" data-lz="artFeature" data-id="${a.id}">${a.is_featured ? 'unfeature' : 'feature'}</a> / <a href="#" data-lz="artDel" data-id="${a.id}">delete</a>]</span>` : ''}</p>
-        <div class="lz-art">${m ? (a.media_type === 'video' ? html`<video class="post-image" controls src="${m}"></video>` : html`<img class="post-image lz-zoom" src="${m}" alt="">`) : a.media_path ? LZ.pendingMedia() : ''}<div class="lz-md">${LZ.markdown(a.content)}</div><br class="clear"></div>
+        <p class="intro">by <span class="name">${a.author_name || 'Anonymous'}</span> ${LZ.vtime(a.created_at)}${a.category ? html` <span class="unimportant">[${a.category}]</span>` : ''}${['owner', 'admin'].includes(LZ.modRole()) ? html` <span class="unimportant">[<a href="#" data-lz="artFeature" data-id="${a.id}">${a.is_featured ? 'unfeature' : 'feature'}</a> / <a href="#" data-lz="artDel" data-id="${a.id}">delete</a>]</span>` : ''}</p>
+        <div class="lz-art">${m ? (a.media_type === 'video' ? html`<video class="post-image" controls src="${m}"></video>` : html`<img class="post-image lz-zoom" src="${m}" alt="">`) : a.media_path ? LZ.pendingMedia() : ''}${m && waiting ? html`<p class="unimportant">Media waiting for approval: [<a href="#" data-lz="mod" data-do="approve-article-media" data-id="${a.id}">approve</a> / <a href="#" data-lz="mod" data-do="reject-article-media" data-id="${a.id}">reject</a>]</p>` : ''}<div class="lz-md">${LZ.markdown(a.content)}</div><br class="clear"></div>
       </div><hr>
       <div class="thread lz-comments">${comments.length ? comments.map(c => LZ.postHTML(c, { reactions })) : html`<p class="unimportant">No comments yet.</p>`}<br class="clear"></div><hr>
       ${
