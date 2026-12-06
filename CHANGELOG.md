@@ -2,6 +2,7 @@
 
 ## 0.5.9
 
+- 0.5.8 was never released: it was an internal build, too powerful for the public. Everything below is new since 0.5.7.
 - Fixed larty.party loading broken until you clicked the toolbar button: larpy.party now asks for access to the site once and stays off until you allow it.
 - The "No." link on posts is now **№** and opens the post in its thread.
 - New **[ mod ]** dashboard for moderators, with a side menu: Overview, Approval, Reports, Filters, Raid mode, Site, Users and Log. Keyboard shortcuts for working through the queues (j/k to move, a/r to approve or reject, d/x for reports). Staff also get a **Mod** entry in the post menu (delete and ban; admins can also pin and lock).
