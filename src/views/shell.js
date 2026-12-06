@@ -1,0 +1,403 @@
+// Page frame: vichan's board list across the top ([ all / agora / … ] [ rooms ] …), account links and
+// [Options] on the right, the board list again at the bottom, and vichan's footer.
+(() => {
+  const LZ = self.LZ;
+  const { html } = LZ;
+
+  LZ.renderShell = root => {
+    root.innerHTML =
+      '<div class="boardlist" id="nav"></div><div id="app"></div><div class="boardlist bottom" id="navb"></div>' +
+      '<footer><p class="unimportant" style="margin-top:20px;text-align:center;">larpy.party · styles from <a href="https://github.com/vichan-devel/vichan" target="_blank" rel="noopener">vichan</a> · content from <a href="/">LibertyParty</a> · [<a href="#" data-lz="useOriginal">Use the original site</a>]</p></footer>' +
+      '<div id="pv"></div><div id="msg"></div>';
+    document.documentElement.classList.add('desktop-style');
+    const nav = document.getElementById('nav');
+    new ResizeObserver(() => document.documentElement.style.setProperty('--navh', nav.offsetHeight + 'px')).observe(nav);
+  };
+
+  // ---------- Nav bar: groups of links on the left and right, laid out in [options] → Nav ----------
+  const boardId = t => 'b:' + LZ.slug(t);
+  const FIXED = ['home', 'overboard', 'rooms', 'articles', 'search', 'account', 'notifications', 'saved', 'logout', 'options'];
+  const defaultNav = () => ({
+    left: [['home', 'overboard'], LZ.BOARD_TAGS.map(boardId), ['rooms', 'articles']],
+    right: [['search'], ['account', 'notifications', 'saved', 'logout'], ['options']],
+    hidden: []
+  });
+  // The saved layout, cleaned up: unknown or repeated ids dropped, links it doesn't mention yet added
+  // (a new board joins the board group, anything else starts hidden).
+  LZ.navLayout = () => {
+    const saved = LZ.settings.navLayout;
+    if (!saved || !Array.isArray(saved.left) || !Array.isArray(saved.right)) return defaultNav();
+    const known = new Set([...FIXED, ...LZ.BOARD_TAGS.map(boardId)]),
+      seen = new Set();
+    const clean = ids => (Array.isArray(ids) ? ids : []).filter(id => known.has(id) && !seen.has(id) && seen.add(id));
+    const out = { left: [], right: [], hidden: [] };
+    for (const z of ['left', 'right'])
+      for (const g of saved[z]) {
+        const c = clean(g);
+        if (c.length) out[z].push(c);
+      }
+    out.hidden = clean(saved.hidden);
+    for (const id of known) {
+      if (seen.has(id)) continue;
+      const boards = id.startsWith('b:') && [...out.left, ...out.right].find(g => g.some(x => x.startsWith('b:')));
+      (boards || out.hidden).push(id);
+    }
+    return out;
+  };
+  const navLabel = id => {
+    const u = LZ.user;
+    if (id.startsWith('b:')) return id.slice(2);
+    if (id === 'account') return u ? u.nickname || u.username : 'login';
+    if (id === 'logout') return u ? 'logout' : 'register';
+    return id;
+  };
+
+  let lastNav = ['home', {}];
+  LZ.renderNav = (view, params = {}) => {
+    lastNav = [view, params];
+    const cur = view === 'board' || view === 'thread' ? params.tag || params.threadTag || (view === 'board' ? 'all' : null) : null;
+    const a = (href, label, on, title) => html`<a href="${href}" class="${on ? 'cur' : ''}" title="${title || ''}">${label}</a>`;
+    const u = LZ.user,
+      n = LZ.notif.unread || 0;
+    const item = id => {
+      if (id.startsWith('b:')) {
+        const t = LZ.tagOf(id.slice(2));
+        return t && a(LZ.boardHref(t), LZ.slug(t), cur && LZ.slug(cur) === LZ.slug(t), t);
+      }
+      switch (id) {
+        case 'home':
+          return a('/', 'home', view === 'home');
+        case 'overboard':
+          return a('/board', 'overboard', cur === 'all', 'All boards');
+        case 'rooms':
+          return a('/chat', 'rooms', view === 'rooms', 'Chatrooms');
+        case 'articles':
+          return a('/articles', 'articles', view === 'articles' || view === 'article');
+        case 'search':
+          return a('/?lz=search', 'search', view === 'search');
+        case 'account':
+          return u
+            ? a('/u/' + encodeURIComponent(u.nickname || u.username || ''), u.nickname || u.username)
+            : html`<a href="#" data-lz="login">login</a>`;
+        case 'notifications':
+          return u && html`<a href="#" data-lz="notifs" class="${n ? 'lz-unread' : ''}">notifications${n ? ' (' + n + ')' : ''}</a>`;
+        case 'saved':
+          return u && a('/bookmarks', 'saved', view === 'bookmarks');
+        case 'logout':
+          return u ? html`<a href="#" data-lz="logout">logout</a>` : html`<a href="#" data-lz="register">register</a>`;
+        case 'options':
+          return html`<a href="#" data-lz="settings">options</a>`;
+      }
+    };
+    // a short group never breaks across lines; a long one (the boards) may
+    const zone = groups =>
+      groups
+        .map(g => g.map(item).filter(Boolean))
+        .filter(links => links.length)
+        .map(
+          (links, i) =>
+            html`${i ? ' ' : ''}<span class="${links.length > 6 ? '' : 'lz-grp'}">[ ${links.map((x, k) => html`${k ? ' / ' : ''}${x}`)} ]</span>`
+        );
+    const L = LZ.navLayout();
+    LZ.render(document.getElementById('nav'), html`<span class="lz-acct">${zone(L.right)}</span>${zone(L.left)}`);
+    LZ.render(document.getElementById('navb'), html`${zone(L.left)}`);
+  };
+  LZ.rerenderNav = () => LZ.renderNav(...lastNav);
+  LZ.onSettings(key => {
+    if (key === 'navLayout') LZ.rerenderNav();
+  });
+
+  // ---------- [Options]: vichan's options dialog ----------
+  const TABS = [
+    ['general', '⚙', 'General'],
+    ['nav', '☰', 'Nav'],
+    ['posting', '✎', 'Posting'],
+    ['css', '{ }', 'User CSS'],
+    ['about', 'ⓘ', 'About']
+  ];
+  function tabBody(id) {
+    const s = LZ.settings;
+    if (id === 'general')
+      return html`<h2>General</h2>
+      <p>Style: <select data-set="theme">${LZ.THEMES.map(([v, l]) => html`<option value="${v}" ${s.theme === v ? 'selected' : ''}>${l}</option>`)}</select></p>
+      <p><label><input type="checkbox" data-set="forcedAnon" ${s.forcedAnon ? 'checked' : ''}> Forced anonymity</label> <span class="unimportant">(everyone shows up under one name)</span></p>
+      <p style="margin-left:22px">Name to show: <input type="text" data-set="forcedAnonName" value="${s.forcedAnonName}" placeholder="Anonymous" maxlength="35" ${s.forcedAnon ? '' : 'disabled'}></p>
+      <p>Replies shown per thread on board pages: <input type="number" min="0" max="50" data-set="threadReplies" value="${s.threadReplies}" style="width:60px"></p>
+      <p>Max post height: <input type="number" min="0" max="10000" step="50" data-set="postMaxHeight" value="${s.postMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>
+      <p>Max thread height on board pages: <input type="number" min="0" max="20000" step="100" data-set="threadMaxHeight" value="${s.threadMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>`;
+    if (id === 'nav') {
+      const L = LZ.navLayout();
+      const chip = id => html`<span class="lz-chip" draggable="true" data-nav="${id}">${navLabel(id)}</span>`;
+      const zone = (z, label) =>
+        html`<div class="lz-nz"><b>${label}</b><div>${L[z].map(
+          (g, i) =>
+            html`<span class="lz-ng" data-zone="${z}" data-g="${i}"><span class="lz-gh" draggable="true" title="Drag to move the whole group">[</span>${g.map(chip)}<span class="lz-gh" draggable="true" title="Drag to move the whole group">]</span></span>`
+        )}<span class="lz-ng lz-new" data-zone="${z}" data-g="new">+ new group</span></div></div>`;
+      return html`<h2>Navigation bar</h2>
+      <p class="unimportant">Drag links between groups, or into Hidden. Drag a group by its [ ] to move all of it.</p>
+      ${zone('left', 'Left')}${zone('right', 'Right')}
+      <div class="lz-nz"><b>Hidden</b><div><span class="lz-ng lz-hid" data-zone="hidden">${L.hidden.length ? L.hidden.map(chip) : html`<i class="unimportant">drop links here to hide them</i>`}</span></div></div>
+      <p><input type="button" value="Reset to default" data-lz="navReset"></p>`;
+    }
+    if (id === 'posting')
+      return html`<h2>Posting</h2>
+      <p>Default name for anonymous posts:<br><input type="text" data-set="name" placeholder="Anonymous" value="${s.name}" maxlength="35"></p>
+      <p class="unimportant">When you're logged in, posts use your account name.</p>`;
+    if (id === 'css')
+      return html`<h2>User CSS</h2><textarea data-set="customCss" spellcheck="false" style="width:100%;height:230px;font-family:monospace;font-size:11px" placeholder="/* your own CSS, applied on top of the style */">${s.customCss}</textarea>`;
+    return html`<h2>About</h2><p>larpy.party shows LibertyParty in an imageboard layout. Everything comes from larty.party's own API.</p>
+      <p>Styles from <a href="https://github.com/vichan-devel/vichan" target="_blank" rel="noopener">vichan</a> (MIT-style licence, see vendor/vichan/LICENSE.md in the extension).</p>
+      <p><input type="button" value="Use the original site" data-lz="useOriginal"></p>`;
+  }
+  let optTab = 'general';
+  function drawOptions() {
+    const box = document.getElementById('options_div');
+    if (!box) return;
+    LZ.render(
+      box.querySelector('#options_tablist'),
+      TABS.map(
+        ([id, ic, label]) =>
+          html`<div class="options_tab_icon${id === optTab ? ' active' : ''}" data-lz="optTab" data-tab="${id}"><i>${ic}</i><div>${label}</div></div>`
+      )
+    );
+    LZ.render(box.querySelector('.options_tab'), tabBody(optTab));
+  }
+  // Drag and drop for the Nav tab. A drop rebuilds the layout and saves it; the nav bar redraws from the setting.
+  function navDragAndDrop(box) {
+    let drag = null; // { id } for a link, { zone, g } for a whole group
+    const groupAt = e => e.target.closest && e.target.closest('.lz-ng');
+    const clearMarks = () => box.querySelectorAll('.lz-over, .lz-dragging').forEach(x => x.classList.remove('lz-over', 'lz-dragging'));
+    box.addEventListener('dragstart', e => {
+      const h = e.target.closest && e.target.closest('.lz-chip, .lz-gh');
+      if (!h) return;
+      const g = h.closest('.lz-ng');
+      drag = h.classList.contains('lz-chip') ? { id: h.dataset.nav } : { zone: g.dataset.zone, g: +g.dataset.g };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', drag.id || 'group');
+      requestAnimationFrame(() => (drag.id ? h : g).classList.add('lz-dragging'));
+    });
+    box.addEventListener('dragover', e => {
+      const t = drag && groupAt(e);
+      if (!t || (!drag.id && t.dataset.zone === 'hidden')) return;
+      e.preventDefault();
+      box.querySelectorAll('.lz-over').forEach(x => x !== t && x.classList.remove('lz-over'));
+      t.classList.add('lz-over');
+    });
+    box.addEventListener('dragend', () => {
+      drag = null;
+      clearMarks();
+    });
+    box.addEventListener('drop', e => {
+      const t = drag && groupAt(e);
+      if (!t) return;
+      e.preventDefault();
+      const L = LZ.navLayout(),
+        z = t.dataset.zone,
+        gi = t.dataset.g;
+      // drop before or after whatever is under the pointer, by which half of it the pointer is over
+      const after = el => {
+        const r = el.getBoundingClientRect();
+        return e.clientX > r.left + r.width / 2;
+      };
+      if (drag.id) {
+        for (const list of [...L.left, ...L.right, L.hidden]) {
+          const k = list.indexOf(drag.id);
+          if (k >= 0) list.splice(k, 1);
+        }
+        let list = z === 'hidden' ? L.hidden : gi === 'new' ? null : L[z][+gi];
+        if (!list) L[z].push((list = []));
+        const over = e.target.closest('.lz-chip');
+        const k = over ? list.indexOf(over.dataset.nav) : -1;
+        list.splice(k < 0 ? list.length : k + (after(over) ? 1 : 0), 0, drag.id);
+      } else {
+        const grp = L[drag.zone][drag.g];
+        L[drag.zone][drag.g] = null; // keeps the other indexes valid until the filter below
+        if (gi === 'new') L[z].push(grp);
+        else L[z].splice(+gi + (after(t) ? 1 : 0), 0, grp);
+      }
+      L.left = L.left.filter(g => g && g.length);
+      L.right = L.right.filter(g => g && g.length);
+      drag = null;
+      LZ.setSetting('navLayout', L);
+      drawOptions();
+    });
+  }
+  LZ.on('navReset', () => {
+    LZ.setSetting('navLayout', null);
+    drawOptions();
+  });
+  LZ.on('optTab', el => {
+    optTab = el.getAttribute('data-tab');
+    drawOptions();
+  });
+  LZ.on('settings', () => {
+    if (document.getElementById('options_handler')) return LZ.actions.closeOptions();
+    LZ.closePanels();
+    const el = document.createElement('div');
+    el.id = 'options_handler';
+    el.style.visibility = 'visible';
+    el.innerHTML =
+      '<div id="options_background" data-lz="closeOptions"></div><div id="options_div" style="width:640px;height:380px;max-width:96vw"><a id="options_close" href="#" data-lz="closeOptions">×</a><div id="options_tablist"></div><div class="options_tab"></div></div>';
+    document.getElementById('lz-root').appendChild(el);
+    drawOptions();
+    navDragAndDrop(el);
+    el.addEventListener('input', e => {
+      const k = e.target.getAttribute('data-set');
+      if (!k) return;
+      LZ.setSetting(
+        k,
+        e.target.type === 'checkbox'
+          ? e.target.checked
+          : e.target.type === 'number'
+            ? LZ.clamp(parseInt(e.target.value, 10) || 0, 0, +e.target.max)
+            : e.target.value
+      );
+      if (k === 'forcedAnon') {
+        const n = el.querySelector('[data-set=forcedAnonName]');
+        if (n) n.disabled = !e.target.checked;
+      }
+    });
+  });
+  LZ.on('closeOptions', () => {
+    const o = document.getElementById('options_handler');
+    if (o) o.remove();
+  });
+  document.addEventListener('keydown', e => {
+    if (LZ.active && e.key === 'Escape') LZ.actions.closeOptions();
+  });
+  LZ.on('useOriginal', async () => {
+    if (!confirm('Switch back to the original LibertyParty site? Turn larpy.party on again from its toolbar button.')) return;
+    await LZ.ext.storage.local.set({ lzEnabled: false }); // the background switches the rules, then reloads this tab
+  });
+
+  // ---------- Account ----------
+  LZ.loadMe = async () => {
+    const r = await LZ.api.me();
+    LZ.user = r.ok && r.data ? r.data.user : null;
+    return LZ.user;
+  };
+  async function afterAuth() {
+    await LZ.loadMe();
+    LZ.startNotifs();
+    LZ.refresh();
+  }
+
+  LZ.on('login', () =>
+    LZ.panel(
+      'auth',
+      'Log in',
+      html`
+    <form data-lz-submit="login"><table>
+      <tr><td>Username<td><input type="text" name="username" autocomplete="username" required>
+      <tr><td>Password<td><input type="password" name="password" autocomplete="current-password" required>
+      <tr><td><td><button type="submit">Log in</button> <a href="#" data-lz="register">register</a>
+    </table></form>`
+    )
+  );
+  LZ.onSubmit('login', async f => {
+    if (LZ.result(await LZ.api.login(f.username.value, f.password.value), 'Logged in.')) {
+      LZ.closePanels();
+      afterAuth();
+    }
+  });
+
+  LZ.on('register', async () => {
+    LZ.panel(
+      'auth',
+      'Register',
+      html`
+      <form data-lz-submit="register"><table>
+        <tr><td>Username<td><input type="text" name="username" autocomplete="username" required>
+        <tr><td>Name<td><input type="text" name="nickname" required>
+        <tr><td>Password<td><input type="password" name="password" autocomplete="new-password" required>
+        <tr><td>Again<td><input type="password" name="password2" autocomplete="new-password" required>
+        <tr><td>Captcha<td><img id="cap" alt="captcha"> <a href="#" data-lz="newCaptcha">[new]</a><br><input type="text" name="captcha_answer" autocomplete="off" required><input type="hidden" name="captcha_id">
+        <tr><td><td><button type="submit">Create account</button> <small id="pow"></small>
+      </table></form>`
+    );
+    loadCaptcha();
+  });
+  async function loadCaptcha() {
+    const r = await LZ.api.captcha(),
+      img = document.getElementById('cap'),
+      f = document.querySelector('form[data-lz-submit="register"]');
+    if (r.ok && img && f) {
+      img.src = 'data:image/png;base64,' + r.data.image;
+      f.captcha_id.value = r.data.captcha_id;
+    }
+  }
+  LZ.on('newCaptcha', loadCaptcha);
+  LZ.onSubmit('register', async f => {
+    if (f.password.value !== f.password2.value) return LZ.toast("Passwords don't match.", 'error');
+    const btn = f.querySelector('button'),
+      st = document.getElementById('pow');
+    btn.disabled = true;
+    st.textContent = 'solving anti-spam check…';
+    try {
+      const pow = await LZ.api.solvePow('register');
+      const r = await LZ.api.register({
+        username: f.username.value,
+        nickname: f.nickname.value,
+        password: f.password.value,
+        pow_challenge: pow.challenge,
+        pow_nonce: pow.nonce,
+        captcha_id: f.captcha_id.value,
+        captcha_answer: f.captcha_answer.value
+      });
+      if (LZ.result(r, 'Account created. Log in now.')) LZ.actions.login();
+      else {
+        btn.disabled = false;
+        st.textContent = '';
+        loadCaptcha();
+      }
+    } catch (e) {
+      LZ.toast(e.message, 'error');
+      btn.disabled = false;
+      st.textContent = '';
+    }
+  });
+  LZ.on('logout', async () => {
+    await LZ.api.logout();
+    LZ.toast('Logged out.');
+    afterAuth();
+  });
+
+  // ---------- Notifications ----------
+  LZ.notif = { unread: 0, items: [] };
+  let timer = null;
+  LZ.startNotifs = () => {
+    clearInterval(timer);
+    LZ.notif = { unread: 0, items: [] };
+    if (!LZ.user) return LZ.rerenderNav();
+    const load = async () => {
+      const r = await LZ.api.notifications();
+      if (r.ok && r.data) {
+        LZ.notif = r.data;
+        LZ.rerenderNav();
+      }
+    };
+    load();
+    timer = setInterval(load, 30000);
+  };
+  LZ.on('notifs', () => {
+    const items = LZ.notif.items || [];
+    LZ.panel(
+      'ntf',
+      'Notifications',
+      items.length
+        ? items.map(
+            n =>
+              html`<div class="row ${n.is_read ? '' : 'new'}"><a href="${n.link && n.link.startsWith('/') ? n.link : '#'}">${n.body}</a><br><small>${LZ.full(n.created_at)}</small></div>`
+          )
+        : html`<div class="row">No notifications.</div>`
+    );
+    if (LZ.notif.unread) {
+      LZ.api.notificationsRead();
+      LZ.notif.unread = 0;
+      LZ.rerenderNav();
+    }
+  });
+  document.addEventListener('click', e => {
+    if (LZ.active && e.target.closest && e.target.closest('#ntf a[href^="/"]')) LZ.closePanels();
+  });
+})();

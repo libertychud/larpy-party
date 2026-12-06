@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/static/app.min.js",
+      "requestDomains": ["larty.party"],
+      "resourceTypes": ["script"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": ["cdn.tailwindcss.com"],
+      "initiatorDomains": ["larty.party"],
+      "resourceTypes": ["script"]
+    }
+  }
+]

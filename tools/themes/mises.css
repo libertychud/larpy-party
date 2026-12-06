@@ -1,0 +1,181 @@
+/* Mises (dark grey/blue, von Mises crest) - a larpy.party theme in vichan's stylesheet format (see tools/build-vichan.cjs) */
+body {
+  background-color: #2a2d33;
+  background-image: url('../assets/mises_crest.png');
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: right 18px bottom 18px;
+  background-size: auto min(38vh, 300px);
+  color: #c9ced6;
+  font-family: 'Segoe UI', Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+}
+a:link,
+a:visited {
+  color: #5aa0e6;
+  text-decoration: none;
+}
+a:link:hover,
+a:visited:hover {
+  color: #8cc2ff;
+  text-decoration: underline;
+}
+a.post_no {
+  color: #8b929c;
+}
+a.post_no:hover {
+  color: #8cc2ff !important;
+}
+h1,
+div.title {
+  color: #6fb1f2;
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: -1px;
+}
+header div.subtitle {
+  color: #8b929c;
+}
+span.quote {
+  color: #8fbf6a;
+}
+div.post.op {
+  color: #c9ced6;
+}
+div.post.reply {
+  background: #33373e;
+  color: #c9ced6;
+  border: 1px solid #454a52;
+  border-radius: 3px;
+}
+div.post.reply.highlighted {
+  background: #3d4a5c;
+  border-color: #8cc2ff;
+}
+div.post.reply.post-hover {
+  border: 1px solid #5aa0e6;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+div.post.reply div.body a:link,
+div.post.reply div.body a:visited {
+  color: #5aa0e6;
+}
+.intro span.subject {
+  color: #e3e7ec;
+  font-weight: bold;
+}
+.intro span.name {
+  color: #6fb1f2;
+  font-weight: bold;
+}
+.intro a.email span.name {
+  color: #5aa0e6;
+}
+span.trip {
+  color: #8b929c;
+}
+p.fileinfo,
+span.omitted,
+.unimportant {
+  color: #8b929c;
+}
+input[type='text'],
+input[type='password'],
+input[type='number'],
+textarea,
+select {
+  background: #23262b;
+  color: #e6e9ee;
+  border: 1px solid #4a5059;
+}
+input[type='text']:focus,
+textarea:focus {
+  border-color: #5aa0e6;
+  outline: none;
+}
+input[type='submit'],
+input[type='button'],
+button {
+  background: #1f4e8c;
+  color: #fff;
+  border: 1px solid #2f64a8;
+  border-radius: 2px;
+  cursor: pointer;
+}
+input[type='submit']:hover,
+input[type='button']:hover,
+button:hover {
+  background: #2a5fa3;
+}
+form table tr th {
+  background: #1f4e8c;
+  color: #fff;
+}
+div.banner {
+  background: #1f4e8c;
+  color: #fff;
+}
+div.banner a {
+  color: #fff;
+}
+hr {
+  border: none;
+  border-top: 1px solid #454a52;
+  height: 0;
+}
+div.pages {
+  background: #33373e;
+  color: #c9ced6;
+  border: 1px solid #454a52;
+  border-radius: 3px;
+}
+div.pages a.selected {
+  color: #8cc2ff;
+}
+div.boardlist {
+  color: #8b929c;
+}
+div.boardlist a {
+  color: #5aa0e6;
+}
+div.ban {
+  background: #33373e;
+  color: #c9ced6;
+  border: 1px solid #454a52;
+}
+div.ban h2 {
+  background: #1f4e8c;
+  color: #fff;
+}
+.theme-catalog div.thread {
+  background: #33373e;
+  color: #c9ced6;
+  border: 1px solid #454a52;
+  border-radius: 3px;
+}
+#options_div,
+#alert_div {
+  background: #33373e;
+  color: #c9ced6;
+  border: 1px solid #454a52;
+}
+.options_tab_icon {
+  color: #8b929c;
+}
+.options_tab_icon.active {
+  color: #8cc2ff;
+}
+#quick-reply table {
+  background: #33373e !important;
+  border-color: #454a52 !important;
+}
+::selection {
+  background: #5aa0e6;
+  color: #2a2d33;
+}
+span.spoiler {
+  background: #111;
+  color: #111;
+}
+span.spoiler:hover {
+  color: #c9ced6;
+}

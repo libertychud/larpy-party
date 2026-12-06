@@ -1,0 +1,205 @@
+/* MentisWave (vaporwave, square corners) - a larpy.party theme in vichan's stylesheet format (see tools/build-vichan.cjs) */
+body {
+  background-color: #0d0618;
+  background-image: none;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: right bottom;
+  background-size: auto;
+  color: #e9dcff;
+  font-family: 'Segoe UI', Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+}
+a:link,
+a:visited {
+  color: #31e6ff;
+  text-decoration: none;
+}
+a:link:hover,
+a:visited:hover {
+  color: #ff7ad9;
+  text-decoration: underline;
+}
+a.post_no {
+  color: #a58fc8;
+}
+a.post_no:hover {
+  color: #ff7ad9 !important;
+}
+h1,
+div.title {
+  color: #ff7ad9;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  letter-spacing: -1px;
+  text-shadow:
+    2px 2px 0 #2b0d52,
+    0 0 14px rgba(255, 47, 180, 0.65);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+header div.subtitle {
+  color: #a58fc8;
+}
+span.quote {
+  color: #7dffb0;
+}
+div.post.op {
+  color: #e9dcff;
+}
+div.post.reply {
+  background: rgba(18, 8, 40, 0.92);
+  color: #e9dcff;
+  border: 1px solid #ff2fb4;
+  border-radius: 0;
+}
+div.post.reply.highlighted {
+  background: rgba(70, 20, 90, 0.95);
+  border-color: #ff7ad9;
+}
+div.post.reply.post-hover {
+  border: 1px solid #31e6ff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+div.post.reply div.body a:link,
+div.post.reply div.body a:visited {
+  color: #31e6ff;
+}
+.intro span.subject {
+  color: #ffb347;
+  font-weight: bold;
+}
+.intro span.name {
+  color: #ff5fd2;
+  font-weight: bold;
+}
+.intro a.email span.name {
+  color: #31e6ff;
+}
+span.trip {
+  color: #a58fc8;
+}
+p.fileinfo,
+span.omitted,
+.unimportant {
+  color: #a58fc8;
+}
+input[type='text'],
+input[type='password'],
+input[type='number'],
+textarea,
+select {
+  background: rgba(12, 5, 30, 0.92);
+  color: #f3e8ff;
+  border: 1px solid #7b3fe4;
+}
+input[type='text']:focus,
+textarea:focus {
+  border-color: #31e6ff;
+  outline: none;
+}
+input[type='submit'],
+input[type='button'],
+button {
+  background: #2b1150;
+  color: #31e6ff;
+  border: 1px solid #ff2fb4;
+  border-radius: 2px;
+  cursor: pointer;
+}
+input[type='submit']:hover,
+input[type='button']:hover,
+button:hover {
+  background: #3d1a6e;
+}
+form table tr th {
+  background: linear-gradient(90deg, #ff7a18, #ff2fb4);
+  color: #12051f;
+}
+div.banner {
+  background: linear-gradient(90deg, #ff7a18, #ff2fb4);
+  color: #12051f;
+}
+div.banner a {
+  color: #12051f;
+}
+hr {
+  border: none;
+  border-top: 1px solid #ff2fb4;
+  height: 0;
+}
+div.pages {
+  background: rgba(18, 8, 40, 0.92);
+  color: #e9dcff;
+  border: 1px solid #ff2fb4;
+  border-radius: 0;
+}
+div.pages a.selected {
+  color: #ff7ad9;
+}
+div.boardlist {
+  color: #a58fc8;
+}
+div.boardlist a {
+  color: #31e6ff;
+}
+div.ban {
+  background: rgba(18, 8, 40, 0.92);
+  color: #e9dcff;
+  border: 1px solid #ff2fb4;
+}
+div.ban h2 {
+  background: linear-gradient(90deg, #ff7a18, #ff2fb4);
+  color: #12051f;
+}
+.theme-catalog div.thread {
+  background: rgba(18, 8, 40, 0.92);
+  color: #e9dcff;
+  border: 1px solid #ff2fb4;
+  border-radius: 0;
+}
+#options_div,
+#alert_div {
+  background: rgba(18, 8, 40, 0.92);
+  color: #e9dcff;
+  border: 1px solid #ff2fb4;
+}
+.options_tab_icon {
+  color: #a58fc8;
+}
+.options_tab_icon.active {
+  color: #ff7ad9;
+}
+#quick-reply table {
+  background: rgba(18, 8, 40, 0.92) !important;
+  border-color: #ff2fb4 !important;
+}
+::selection {
+  background: #31e6ff;
+  color: #0d0618;
+}
+/* fixed vaporwave scene (tools/assets/mentiswave_bg.jpg), darkened for reading, wave.png in the corner */
+body {
+  background:
+    url('../assets/wave.png') right 14px bottom 14px / auto min(32vh, 300px) no-repeat fixed,
+    linear-gradient(rgba(8, 3, 22, 0.62), rgba(8, 3, 22, 0.62)) fixed,
+    url('../assets/mentiswave_bg.jpg') center bottom / cover no-repeat fixed,
+    #0d0618;
+}
+div.post.reply,
+div.ban,
+div.pages,
+#options_div,
+#alert_div,
+#quick-reply table {
+  box-shadow: 3px 3px 0 rgba(49, 230, 255, 0.35);
+}
+* {
+  border-radius: 0 !important;
+}
+span.spoiler {
+  background: #000;
+  color: #000;
+}
+span.spoiler:hover {
+  color: #31e6ff;
+}

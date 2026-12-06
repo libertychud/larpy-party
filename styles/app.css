@@ -1,0 +1,1218 @@
+/* larpy.party. Page styles come from vichan (its style.css, bundled in vendor/vichan/themes.js, + the theme picked in [options]).
+   This file only covers what vichan doesn't have. Colours like var(--post) are read off the current theme
+   (LZ.deriveColors), so these pieces match any theme. Everything here is inactive unless <html data-lz> is set. */
+html[data-lz='on'] body {
+  visibility: hidden !important;
+}
+#lz-probe {
+  position: absolute !important;
+  left: -9999px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* board list: fixed at the top (vichan's desktop-style), wraps if it has to */
+html.desktop-style[data-lz] body {
+  padding-top: var(--navh, 20px);
+}
+html[data-lz] div.boardlist {
+  line-height: 1.5;
+}
+/* vichan gives the fixed bar "background: inherit", which is transparent here because its parent is #lz-root, not body */
+html.desktop-style[data-lz] #lz-root > #nav {
+  background-color: var(--bg, #fff);
+} /* the theme's exact body background is copied on by LZ.deriveColors */
+html[data-lz] div.boardlist a.cur {
+  font-weight: bold;
+}
+html[data-lz] .lz-acct {
+  float: right;
+  margin-left: 12px;
+}
+html[data-lz] .lz-grp {
+  white-space: nowrap;
+}
+html[data-lz] .lz-acct a.lz-unread {
+  font-weight: bold;
+  color: var(--title);
+}
+html[data-lz] div.boardlist.bottom {
+  margin-top: 12px;
+}
+
+#lz-root img.board_image {
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+}
+
+/* posts */
+#lz-root div.post div.body {
+  white-space: normal;
+}
+#lz-root .intro a.lz-nl {
+  margin-left: 0;
+  text-decoration: none;
+}
+#lz-root .lz-icon {
+  margin-left: 6px;
+  font-size: 11px;
+}
+#lz-root .lz-you,
+#lz-root .lz-op {
+  font-style: italic;
+  font-weight: normal;
+  opacity: 0.7;
+  font-size: 90%;
+}
+#lz-root .lz-flair {
+  font-size: 85%;
+}
+#lz-root .mentioned {
+  margin-left: 4px;
+}
+#lz-root .mentioned a {
+  margin-left: 0;
+}
+#lz-root .post-image {
+  max-width: 255px;
+  max-height: 255px;
+  width: auto;
+  height: auto;
+}
+#lz-root .post-image.lz-full {
+  max-width: calc(100vw - 80px);
+  max-height: none;
+  float: none;
+}
+#lz-root .lz-zoom {
+  cursor: zoom-in;
+}
+#lz-root .file.multifile {
+  margin-bottom: 6px;
+}
+#lz-root .lz-hide {
+  float: left;
+  margin-right: 5px;
+  text-decoration: none;
+  font-size: 11px;
+}
+#lz-root .thread.lz-collapsed > :not(.post.op):not(.lz-hide),
+#lz-root .thread.lz-collapsed .post.op > :not(.intro) {
+  display: none;
+}
+#lz-root .thread.lz-collapsed .post.op {
+  margin-bottom: 0;
+}
+#lz-root .lz-quote,
+#lz-root .body a.lz-quote {
+  text-decoration: underline;
+}
+#lz-root a.lz-quote:not([href]) {
+  color: var(--link);
+  cursor: pointer;
+} /* chat >>123 links have no href, so themes' a:link colours miss them */
+#lz-root .lz-green {
+  color: inherit;
+}
+#lz-root span.quote.lz-green {
+  color: var(--g);
+}
+#lz-root .lz-orange {
+  color: #d06a00;
+}
+#lz-root .lz-red {
+  color: #d00;
+}
+#lz-root .lz-b {
+  font-weight: bold;
+}
+#lz-root .lz-i {
+  font-style: italic;
+}
+#lz-root .lz-u {
+  text-decoration: underline;
+}
+#lz-root .lz-s {
+  text-decoration: line-through;
+}
+#lz-root .lz-mono {
+  font-family: monospace;
+}
+#lz-root .lz-code {
+  font-family: monospace;
+  padding: 0 3px;
+  border: 1px solid var(--bd);
+}
+#lz-root .lz-pre {
+  font-family: monospace;
+  border: 1px solid var(--bd);
+  padding: 4px;
+  overflow: auto;
+  white-space: pre;
+}
+#lz-root .spoiler.lz-revealed {
+  color: #fff;
+}
+#lz-root .lz-rainbow {
+  animation: lzrb 4s linear infinite;
+  font-weight: bold;
+}
+@keyframes lzrb {
+  0%,
+  100% {
+    color: #ff3b3b;
+  }
+  17% {
+    color: #ff9f1c;
+  }
+  33% {
+    color: #e6c800;
+  }
+  50% {
+    color: #2ecc71;
+  }
+  67% {
+    color: #3b9dff;
+  }
+  83% {
+    color: #b06bff;
+  }
+}
+#lz-root .lz-supersage {
+  color: #8b0000;
+  font-weight: bold;
+}
+#lz-root .lz-fx-big {
+  font-size: 1.4em;
+}
+#lz-root .lz-fx-purple {
+  color: #9333ea;
+  font-weight: 600;
+}
+#lz-root .lz-fx-red {
+  color: #dc2626;
+  font-weight: 600;
+}
+#lz-root .lz-fx-glow-green {
+  color: #39ff14;
+  text-shadow: 0 0 5px #39ff14;
+}
+#lz-root .lz-fx-glow-red {
+  color: #ff2d2d;
+  text-shadow: 0 0 5px #ff2d2d;
+}
+#lz-root .lz-fx-glow-blue {
+  color: #3b9dff;
+  text-shadow: 0 0 5px #3b9dff;
+}
+#lz-root .lz-rx {
+  clear: both;
+  font-size: 11px;
+  margin: 4px 0 0 1.8em;
+}
+#lz-root .post.op .lz-rx {
+  margin-left: 0;
+}
+#lz-root .lz-rx a {
+  text-decoration: none;
+  margin-right: 8px;
+}
+#lz-root .pick {
+  margin-left: 4px;
+}
+#lz-root .pick a {
+  margin: 0 1px;
+  text-decoration: none;
+}
+#lz-root .lz-poll {
+  clear: both;
+  margin: 6px 0;
+  padding: 4px 6px;
+  border: 1px solid var(--bd);
+  max-width: 500px;
+  font-size: 12px;
+}
+#lz-root .lz-popt {
+  position: relative;
+  padding: 1px 0;
+  z-index: 0;
+}
+#lz-root .lz-pbar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--post);
+  z-index: -1;
+}
+#lz-root .lz-tags {
+  max-width: 320px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+#lz-root .lz-tags label {
+  white-space: nowrap;
+  margin-right: 3px;
+}
+#lz-root .lz-tags input {
+  vertical-align: -2px;
+  margin: 0 2px 0 0;
+}
+#lz-root .lz-ctx {
+  font-size: 11px;
+  margin: 10px 0 0 4px;
+}
+#lz-root #updater {
+  margin-left: 10px;
+}
+#lz-root .lz-noimg {
+  display: block;
+  padding: 40px 0;
+  opacity: 0.6;
+}
+
+/* hover preview (vichan post-hover.js) */
+html[data-lz] #pv {
+  display: none;
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  max-width: min(720px, 70vw);
+}
+html[data-lz] #pv .post.reply {
+  display: flow-root;
+  margin: 0;
+  border-style: solid;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+  max-width: 100% !important;
+}
+html[data-lz] #pv .post-image {
+  max-width: 150px;
+  max-height: 150px;
+}
+#lz-root .ts {
+  cursor: help;
+  border-bottom: 1px dotted;
+}
+
+/* quick reply (vichan quick-reply.js) */
+html[data-lz] #quick-reply {
+  position: fixed;
+  top: calc(var(--navh, 20px) + 30px);
+  right: 10px;
+  z-index: 25;
+  background: var(--post);
+  border: 1px solid var(--bd);
+  box-shadow: 1px 1px 6px rgba(0, 0, 0, 0.35);
+  width: 340px;
+  font-size: 10pt;
+}
+html[data-lz] #quick-reply .handle {
+  cursor: move;
+  padding: 3px 6px;
+  background: var(--hdr) var(--hdrimg, none);
+  color: var(--hdrtext);
+  font-weight: bold;
+  user-select: none;
+}
+html[data-lz] #quick-reply .close-btn {
+  float: right;
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 1;
+  color: inherit;
+}
+html[data-lz] #quick-reply table {
+  width: 100%;
+  border-spacing: 3px;
+}
+html[data-lz] #quick-reply input[type='text'],
+html[data-lz] #quick-reply textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+html[data-lz] #quick-reply textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* dialogs (vichan #alert_handler look) */
+html[data-lz] .lz-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+html[data-lz] .lz-modal-bg {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0.5;
+}
+html[data-lz] .lz-modal-box {
+  position: relative;
+  margin-top: 60px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid #000;
+  min-width: 320px;
+  max-width: 94vw;
+  max-height: 80vh;
+  overflow: auto;
+}
+html[data-lz] .lz-modal-box.wide {
+  width: 520px;
+}
+html[data-lz] .lz-modal-box h2 {
+  margin: 0;
+  padding: 4px 30px 4px 8px;
+  background: var(--hdr) var(--hdrimg, none);
+  color: var(--hdrtext);
+  font-size: 12pt;
+}
+html[data-lz] .lz-modal-x {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  font-size: 20px;
+  text-decoration: none;
+  z-index: 1;
+  color: var(--hdrtext) !important;
+}
+html[data-lz] .lz-modal-body {
+  padding: 8px;
+}
+html[data-lz] .lz-modal-body form table {
+  margin: 0;
+}
+html[data-lz] .lz-modal-body .row {
+  padding: 4px 0;
+  border-top: 1px solid var(--bd);
+}
+html[data-lz] .lz-modal-body .row:first-child {
+  border-top: 0;
+}
+html[data-lz] .lz-modal-body .row.new {
+  font-weight: bold;
+}
+html[data-lz] #options_handler #options_div {
+  text-align: left;
+  background: var(--bg) !important;
+  color: var(--text);
+}
+html[data-lz] #options_handler #options_tablist {
+  border-right-color: var(--bd);
+}
+html[data-lz] #quick-reply form,
+html[data-lz] .lz-modal-body form {
+  margin: 0;
+}
+html[data-lz] #options_div .options_tab p {
+  margin: 8px 0;
+}
+/* [options] → Nav: draggable links in bracket groups */
+html[data-lz] #options_div .lz-nz {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+html[data-lz] #options_div .lz-nz > b {
+  flex: none;
+  width: 46px;
+  padding-top: 3px;
+}
+html[data-lz] #options_div .lz-ng {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  margin: 0 6px 4px 0;
+  padding: 2px 3px;
+  border: 1px dashed transparent;
+  vertical-align: top;
+}
+html[data-lz] #options_div .lz-ng.lz-new,
+html[data-lz] #options_div .lz-ng.lz-hid {
+  border-color: var(--bd);
+  color: var(--muted);
+  padding: 2px 8px;
+}
+html[data-lz] #options_div .lz-ng.lz-hid {
+  min-width: 200px;
+  min-height: 20px;
+}
+html[data-lz] #options_div .lz-ng.lz-over {
+  border: 1px dashed var(--link);
+  background: color-mix(in srgb, var(--link) 12%, transparent);
+}
+html[data-lz] #options_div .lz-gh {
+  cursor: grab;
+  font-weight: bold;
+  padding: 0 2px;
+}
+html[data-lz] #options_div .lz-chip {
+  cursor: grab;
+  padding: 1px 6px;
+  background: var(--post);
+  color: var(--link);
+  border: 1px solid var(--bd);
+  user-select: none;
+}
+html[data-lz] #options_div .lz-hid .lz-chip {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+html[data-lz] #options_div .lz-dragging {
+  opacity: 0.4;
+}
+
+/* home page: vichan "recent"-style boxes on a grid, so boxes side by side share a row height */
+#lz-root .lz-home {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 670px;
+  margin: 30px auto;
+}
+#lz-root .lz-home .box {
+  background: var(--ban-bg, var(--box));
+  border: 1px solid var(--ban-bd, var(--bd));
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+#lz-root .lz-home .box.wide {
+  grid-column: 1/-1;
+}
+#lz-root .lz-home .box h2 {
+  margin: 0;
+  padding: 3px 7px;
+  font-size: 12pt;
+  background-color: var(--ban-h, var(--hdr));
+  background-image: var(--ban-himg, none);
+  color: var(--ban-ht, var(--hdrtext));
+}
+#lz-root .lz-home .box ul {
+  margin: 0;
+  padding: 8px 12px;
+}
+#lz-root .lz-home .box ul li {
+  list-style: none;
+  margin: 0;
+  padding: 1px 0;
+}
+#lz-root .lz-home ul.lz-thumbs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding: 10px;
+}
+#lz-root .lz-home ul.lz-thumbs li {
+  padding: 0;
+}
+#lz-root .lz-home ul.lz-thumbs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+  overflow: hidden;
+}
+#lz-root .lz-home ul.lz-thumbs img {
+  max-width: 100%;
+  max-height: 96px;
+  display: block;
+  margin: 0;
+}
+#lz-root .lz-cols {
+  columns: 3;
+}
+@media screen and (max-width: 696px) {
+  #lz-root .lz-home {
+    grid-template-columns: 1fr;
+  }
+  #lz-root .lz-home ul.lz-thumbs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #lz-root .lz-cols {
+    columns: 2;
+  }
+}
+#lz-root .lz-rules li {
+  margin: 6px 0;
+  font-size: 12px;
+}
+#lz-root .lz-article {
+  max-width: 900px;
+}
+#lz-root .lz-art {
+  padding: 3px 7px;
+  line-height: 1.5;
+}
+#lz-root .lz-md h2,
+#lz-root .lz-md h3 {
+  background: none;
+  color: var(--subj);
+  padding: 0;
+  margin: 0.8em 0 0.3em;
+}
+#lz-root .lz-md blockquote {
+  color: var(--g);
+  margin: 0.5em 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--bd);
+}
+
+/* catalog videos */
+#lz-root .theme-catalog video.thread-image {
+  max-height: 150px;
+  max-width: 95%;
+}
+
+/* toast */
+html[data-lz] #msg {
+  display: none;
+  position: fixed;
+  top: calc(var(--navh, 20px) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9950;
+  background: var(--box);
+  color: var(--text);
+  border: 1px solid var(--text);
+  padding: 4px 10px;
+  font-size: 12px;
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.25);
+}
+html[data-lz] #msg.show {
+  display: block;
+}
+html[data-lz] #msg.error {
+  border-color: #d00;
+  color: #d00;
+}
+
+/* height limits ([Options]: max post / thread height) */
+#lz-root .post .body:not(.open) {
+  max-height: var(--post-max, none);
+  overflow: hidden;
+}
+#lz-root .tw > .thread:not(.open) {
+  max-height: var(--thread-max, none);
+  overflow: hidden;
+}
+#lz-root [data-over] {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
+}
+#lz-root .clipbar {
+  font-size: 10px;
+  margin: 2px 0 6px 1.8em;
+  clear: both;
+}
+#lz-root .post.op .clipbar {
+  margin-left: 0;
+}
+#lz-root .tw > .clipbar {
+  margin: 4px 0 6px 0;
+  font-size: 11px;
+  font-weight: bold;
+}
+html[data-lz] #pv .clipbar {
+  display: none;
+}
+
+/* ===== [rooms]: BQRD-style chat rooms ===== */
+#lz-root .rooms {
+  max-width: 760px;
+  margin: 10px auto;
+}
+#lz-root .rooms .rr {
+  padding: 0;
+  margin: 0 0 6px;
+}
+#lz-root .rooms .rr > a.rrl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  text-decoration: none !important;
+  color: inherit;
+}
+#lz-root .rooms .rr:hover {
+  outline: 1px solid var(--link);
+}
+#lz-root .rooms .rn {
+  font:
+    bold 16px ui-monospace,
+    Consolas,
+    monospace;
+  color: var(--link);
+}
+#lz-root .rid {
+  color: var(--muted);
+  font-weight: normal;
+  font-size: 12px;
+}
+#lz-root .rooms .rt {
+  flex: 1;
+  min-width: 0;
+}
+#lz-root .rooms .lm {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#lz-root .ra {
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+  flex: none;
+}
+
+html.inroom body {
+  margin-bottom: 0;
+}
+html.inroom #navb,
+html.inroom footer {
+  display: none;
+}
+html.inroom #lz-root {
+  height: calc(100vh - var(--navh, 20px));
+  display: flex;
+  flex-direction: column;
+}
+html.inroom #app {
+  flex: 1;
+  min-height: 0;
+}
+#lz-root .chatpage {
+  display: flex;
+  gap: 8px;
+  max-width: 1240px;
+  margin: 0 auto;
+  height: 100%;
+}
+#lz-root .chatw {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+#lz-root .rside {
+  flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0 6px;
+  box-sizing: border-box;
+}
+#lz-root #rslist {
+  flex: none;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 0;
+}
+#lz-root .rsi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  text-decoration: none !important;
+  color: var(--text);
+  border-bottom: 1px solid var(--bd);
+  font:
+    12px ui-monospace,
+    Consolas,
+    monospace;
+}
+#lz-root .rsi:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+#lz-root .rsi.cur {
+  background: color-mix(in srgb, var(--link) 16%, transparent);
+}
+#lz-root .rsn {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--link);
+  font-weight: bold;
+}
+#lz-root .rsm {
+  padding: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  #lz-root .rside {
+    display: none;
+  }
+}
+#lz-root .chath {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--bd);
+}
+#lz-root .chath b {
+  font:
+    bold 16px ui-monospace,
+    Consolas,
+    monospace;
+  color: var(--link);
+}
+#lz-root .chath .tp {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+#lz-root .chatlog {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 4px;
+  font:
+    13px/1.45 ui-monospace,
+    Consolas,
+    monospace;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+#lz-root .cl {
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+#lz-root .cl:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+#lz-root .cl.lz-qhl {
+  background: color-mix(in srgb, var(--link) 18%, transparent);
+  box-shadow: inset 2px 0 0 var(--link);
+}
+#lz-root .cl .tm {
+  color: var(--muted);
+}
+#lz-root .cl .nk {
+  font-weight: bold;
+  text-decoration: none;
+}
+#lz-root .cl.me {
+  background: color-mix(in srgb, var(--link) 9%, transparent);
+}
+#lz-root .cl.sys {
+  color: var(--muted);
+  font-style: italic;
+}
+#lz-root .cl .ma {
+  display: none;
+  margin-left: 6px;
+  font-size: 11px;
+  font-style: normal;
+}
+#lz-root .cl.lz-show .ma {
+  display: inline;
+}
+#lz-root .cl .ci {
+  display: block;
+  max-height: 160px;
+  max-width: 300px;
+  margin: 3px 0 3px 4.5em;
+  border: 1px solid var(--bd);
+}
+#lz-root .cl .crx {
+  margin-left: 6px;
+  font-size: 11px;
+}
+#lz-root .cl .crx a {
+  text-decoration: none;
+  margin-right: 6px;
+}
+#lz-root .cl .pick a {
+  text-decoration: none;
+}
+#lz-root .cl .flair {
+  font-size: 11px;
+  color: var(--muted);
+}
+#lz-root .chatemos {
+  display: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 6px;
+}
+#lz-root .chatemos.on {
+  display: flex;
+}
+#lz-root .chatemos a {
+  font-size: 20px;
+  text-decoration: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+#lz-root .chatemos a:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+#lz-root .chatfile {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 2px 4px;
+}
+#lz-root .chatfile:empty {
+  display: none;
+}
+#lz-root .chatin {
+  display: flex;
+  gap: 6px;
+  padding: 6px 0 8px;
+}
+/* the chat box and its buttons are plain input[type=text] / [type=button] / [type=submit], so each theme styles them like its post form */
+#lz-root .chatin input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  font:
+    14px ui-monospace,
+    Consolas,
+    monospace;
+  padding: 8px 10px;
+}
+#lz-root .chatin .nick {
+  flex: 0 0 110px;
+  box-sizing: border-box;
+  color: var(--name);
+  font-weight: bold;
+}
+#lz-root .chatin span.nick,
+#lz-root .chatin a.nick {
+  align-self: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#lz-root .chatin a.nick {
+  font-weight: normal;
+}
+#lz-root .chatin input[type='button'],
+#lz-root .chatin input[type='submit'] {
+  padding: 0 14px;
+  flex: none;
+  cursor: pointer;
+}
+#lz-root #chatemo {
+  font-size: 16px;
+}
+
+/* vichan post menu (generated css from js/post-menu.js; vichan license: vendor/vichan/LICENSE.md) */
+#lz-root .post-menu {
+  position: absolute;
+  z-index: 60;
+  font-size: 12px;
+  line-height: 1.3em;
+}
+#lz-root .post-menu.post.reply {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  width: auto;
+}
+#lz-root .post-menu ul {
+  background: inherit;
+  border: 1px solid var(--bd);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+  color: inherit;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+#lz-root .post-menu .post-submenu {
+  white-space: normal;
+  width: 90px;
+}
+#lz-root .post-menu .post-submenu > ul {
+  white-space: nowrap;
+  width: auto;
+}
+#lz-root .post-menu li {
+  cursor: pointer;
+  position: relative;
+  padding: 4px;
+  vertical-align: middle;
+}
+#lz-root .post-menu li {
+  background: inherit;
+}
+#lz-root .post-menu li:hover {
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 14%, transparent);
+}
+#lz-root .post-menu ul ul {
+  display: none;
+  position: absolute;
+}
+#lz-root .post-menu li:hover > ul {
+  display: block;
+  left: 100%;
+  top: 0;
+  margin-top: -1px;
+}
+#lz-root .post-menu-arrow {
+  float: right;
+  margin-left: 10px;
+}
+#lz-root .post-btn {
+  transition: transform 0.1s;
+  width: 15px;
+  text-align: center;
+  font-size: 10pt;
+  opacity: 0.8;
+  text-decoration: none;
+  margin: 0 1px 0 -3px;
+  display: inline-block;
+}
+#lz-root .post-btn:hover {
+  opacity: 1;
+}
+#lz-root .post-btn-open {
+  transform: rotate(90deg);
+}
+
+/* [?] text formatting: a row of small buttons under the comment box */
+#lz-root .lz-fmt-q {
+  text-decoration: none;
+  font-weight: bold;
+  vertical-align: top;
+  cursor: pointer;
+}
+#lz-root .lz-fmt-q.on {
+  opacity: 0.6;
+}
+#lz-root .lz-fmt-qr {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-size: 11px;
+}
+#lz-root #quick-reply td {
+  position: relative;
+}
+#lz-root .lz-fmtbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  margin: 2px 0;
+  max-width: 100%;
+}
+#lz-root .lz-fmtbar button {
+  font:
+    11px/1 arial,
+    helvetica,
+    sans-serif;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 4px;
+  margin: 0;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--post);
+  border: 1px solid var(--bd);
+  border-radius: 2px;
+}
+#lz-root .lz-fmtbar button:hover {
+  background: var(--bg);
+}
+#lz-root .lz-fmtbar button code {
+  font: 10px monospace;
+}
+#lz-root .lz-fmtbar button .lz-fx-big {
+  font-size: 13px;
+}
+#lz-root .lz-fmtbar .lz-fmt-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--bd);
+  margin: 0 3px;
+}
+#lz-root form[name='post'] .lz-fmtbar {
+  width: 322px;
+}
+#lz-root .lz-fx-blue {
+  color: #2563eb;
+  font-weight: 600;
+}
+#lz-root .lz-fx-echo {
+  color: #3b82f6;
+  text-shadow: 0 0 3px #bfdbfe;
+  font-weight: 600;
+}
+#lz-root .lz-lightblue {
+  color: #4fa3e0;
+}
+#lz-root .lz-spoiler {
+  background: var(--text);
+  color: var(--text);
+  padding: 0 2px;
+}
+#lz-root .lz-spoiler:hover {
+  color: var(--bg);
+}
+
+/* click-to-expand videos */
+#lz-root .lz-vid {
+  position: relative;
+  float: left;
+  margin: 5px 20px 10px 20px;
+  cursor: pointer;
+  line-height: 0;
+}
+#lz-root .lz-vid video.post-image {
+  margin: 0;
+  float: none;
+  display: block;
+  max-width: 255px;
+  max-height: 255px;
+}
+#lz-root .lz-vid .lz-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 17px;
+  line-height: 38px;
+  text-align: center;
+  padding-left: 3px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+#lz-root .lz-vid.open {
+  float: none;
+  display: inline-block;
+  cursor: auto;
+}
+#lz-root .lz-vid.open .lz-play {
+  display: none;
+}
+#lz-root .lz-vid.open video.post-image {
+  max-width: calc(100vw - 80px);
+  max-height: 90vh;
+}
+#lz-root .cl .lz-vid {
+  float: none;
+  display: block;
+  margin: 3px 0 3px 4.5em;
+  width: max-content;
+}
+#lz-root .cl .lz-vid video.ci {
+  margin: 0;
+}
+#lz-root .cl .lz-vid.open video.ci {
+  max-width: min(100%, 900px);
+  max-height: 80vh;
+}
+#lz-root .cl .lz-vclose {
+  display: block;
+  margin-left: 4.5em;
+  font-size: 11px;
+}
+html[data-lz] #pv .lz-vid video.post-image {
+  max-width: 150px;
+  max-height: 150px;
+}
+
+/* room panes are themed as vichan replies (div.post.reply): each theme's own background, border and text colour.
+   Only the layout of a reply is undone here. */
+#lz-root .post.reply.lz-pane {
+  display: block;
+  float: none;
+  margin: 0;
+  max-width: none !important;
+  width: auto;
+  box-sizing: border-box;
+}
+#lz-root .rooms .rr.post.reply.lz-pane {
+  margin: 0 0 6px;
+}
+#lz-root .chatemos.post.reply.lz-pane:not(.on) {
+  display: none;
+}
+#lz-root .chatemos.post.reply.lz-pane.on {
+  display: flex;
+}
+#lz-root .rside {
+  gap: 0;
+}
+
+/* the room list only as tall as its rooms, lined up with the top of the chat log */
+#lz-root .rside {
+  flex: 0 0 200px;
+  align-self: flex-start;
+  max-height: 100%;
+  padding-top: var(--chath, 33px);
+}
+
+/* React » submenu: the emojis in a small grid */
+#lz-root .post-menu ul.lz-rxmenu {
+  display: none;
+  grid-template-columns: repeat(5, auto);
+  white-space: normal;
+}
+#lz-root .post-menu li:hover > ul.lz-rxmenu {
+  display: grid;
+}
+#lz-root .post-menu ul.lz-rxmenu li {
+  font-size: 16px;
+  padding: 3px 5px;
+  text-align: center;
+}
+
+html[data-lz] #pv .post.reply .files {
+  margin-bottom: 2px;
+}
+html[data-lz] #pv .post.reply .body {
+  min-width: 0;
+}
+
+/* /account: the profile forms as a page */
+#lz-root .lz-account {
+  max-width: 560px;
+  margin: 20px auto;
+}
+#lz-root .lz-account form {
+  margin-bottom: 10px;
+}
+#lz-root .lz-account form table {
+  width: 100%;
+}
+#lz-root .lz-account th {
+  width: 80px;
+}
+#lz-root .lz-account input[type='text'],
+#lz-root .lz-account textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+#lz-root .lz-account td {
+  text-align: left;
+}

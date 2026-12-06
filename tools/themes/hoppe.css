@@ -1,0 +1,182 @@
+/* Hoppe (dark, coin gold) - a larpy.party theme in vichan's stylesheet format (see tools/build-vichan.cjs) */
+body {
+  background-color: #0f0e0c;
+  background-image: url('../assets/hoppe.png');
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: right bottom;
+  background-size: auto min(52vh, 460px);
+  color: #cfc8b8;
+  font-family: 'Segoe UI', Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+}
+a:link,
+a:visited {
+  color: #d4af37;
+  text-decoration: none;
+}
+a:link:hover,
+a:visited:hover {
+  color: #f0cf63;
+  text-decoration: underline;
+}
+a.post_no {
+  color: #8a8270;
+}
+a.post_no:hover {
+  color: #f0cf63 !important;
+}
+h1,
+div.title {
+  color: #d4af37;
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: -1px;
+  text-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
+}
+header div.subtitle {
+  color: #8a8270;
+}
+span.quote {
+  color: #93b05a;
+}
+div.post.op {
+  color: #cfc8b8;
+}
+div.post.reply {
+  background: #1a1814;
+  color: #cfc8b8;
+  border: 1px solid #2e2a20;
+  border-radius: 4px;
+}
+div.post.reply.highlighted {
+  background: #2a2415;
+  border-color: #f0cf63;
+}
+div.post.reply.post-hover {
+  border: 1px solid #d4af37;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+div.post.reply div.body a:link,
+div.post.reply div.body a:visited {
+  color: #d4af37;
+}
+.intro span.subject {
+  color: #e8d9a8;
+  font-weight: bold;
+}
+.intro span.name {
+  color: #d4af37;
+  font-weight: bold;
+}
+.intro a.email span.name {
+  color: #d4af37;
+}
+span.trip {
+  color: #8a8270;
+}
+p.fileinfo,
+span.omitted,
+.unimportant {
+  color: #8a8270;
+}
+input[type='text'],
+input[type='password'],
+input[type='number'],
+textarea,
+select {
+  background: #151410;
+  color: #e6dfcf;
+  border: 1px solid #3a3426;
+}
+input[type='text']:focus,
+textarea:focus {
+  border-color: #d4af37;
+  outline: none;
+}
+input[type='submit'],
+input[type='button'],
+button {
+  background: linear-gradient(#2c271b, #211d14);
+  color: #d4af37;
+  border: 1px solid #4a4130;
+  border-radius: 2px;
+  cursor: pointer;
+}
+input[type='submit']:hover,
+input[type='button']:hover,
+button:hover {
+  background: #3a3322;
+}
+form table tr th {
+  background: linear-gradient(#dcbc4e, #b8932a);
+  color: #1a1407;
+}
+div.banner {
+  background: linear-gradient(#dcbc4e, #b8932a);
+  color: #1a1407;
+}
+div.banner a {
+  color: #1a1407;
+}
+hr {
+  border: none;
+  border-top: 1px solid #2e2a20;
+  height: 0;
+}
+div.pages {
+  background: #1a1814;
+  color: #cfc8b8;
+  border: 1px solid #2e2a20;
+  border-radius: 4px;
+}
+div.pages a.selected {
+  color: #f0cf63;
+}
+div.boardlist {
+  color: #8a8270;
+}
+div.boardlist a {
+  color: #d4af37;
+}
+div.ban {
+  background: #1a1814;
+  color: #cfc8b8;
+  border: 1px solid #2e2a20;
+}
+div.ban h2 {
+  background: linear-gradient(#dcbc4e, #b8932a);
+  color: #1a1407;
+}
+.theme-catalog div.thread {
+  background: #1a1814;
+  color: #cfc8b8;
+  border: 1px solid #2e2a20;
+  border-radius: 4px;
+}
+#options_div,
+#alert_div {
+  background: #1a1814;
+  color: #cfc8b8;
+  border: 1px solid #2e2a20;
+}
+.options_tab_icon {
+  color: #8a8270;
+}
+.options_tab_icon.active {
+  color: #f0cf63;
+}
+#quick-reply table {
+  background: #1a1814 !important;
+  border-color: #2e2a20 !important;
+}
+::selection {
+  background: #d4af37;
+  color: #0f0e0c;
+}
+span.spoiler {
+  background: #000;
+  color: #000;
+}
+span.spoiler:hover {
+  color: #e8d9a8;
+}

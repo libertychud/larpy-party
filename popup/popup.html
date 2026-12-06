@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>larpy.party</h1>
+      <div class="subtitle">imageboard frontend for larty.party</div>
+    </header>
+    <form>
+      <table>
+        <tr>
+          <th>Frontend</th>
+          <td>
+            <label><input type="checkbox" id="enabled" /> <span id="state"></span></label>
+          </td>
+        </tr>
+        <tr>
+          <th>Style</th>
+          <td><select id="theme"></select></td>
+        </tr>
+      </table>
+    </form>
+    <hr />
+    <p class="unimportant">More settings: [ options ] at the top right of the site.</p>
+    <script src="../vendor/vichan/themes.js"></script>
+    <script src="../src/core/util.js"></script>
+    <script src="../src/core/settings.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

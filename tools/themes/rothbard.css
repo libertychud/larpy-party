@@ -1,0 +1,186 @@
+/* Rothbard (yellow/black, the ancap flag) - a larpy.party theme in vichan's stylesheet format (see tools/build-vichan.cjs) */
+body {
+  background-color: #f5c814;
+  background-image: linear-gradient(to top left, #111 0, #111 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: right bottom;
+  background-size: 120px 120px;
+  color: #111;
+  font-family: 'Segoe UI', Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+}
+a:link,
+a:visited {
+  color: #000;
+  text-decoration: none;
+}
+a:link:hover,
+a:visited:hover {
+  color: #5c4700;
+  text-decoration: underline;
+}
+a.post_no {
+  color: #4d4000;
+}
+a.post_no:hover {
+  color: #5c4700 !important;
+}
+h1,
+div.title {
+  color: #000;
+  font-family: Impact, 'Arial Black', sans-serif;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+header div.subtitle {
+  color: #4d4000;
+}
+span.quote {
+  color: #2d5a00;
+}
+div.post.op {
+  color: #111;
+}
+div.post.reply {
+  background: #fff7cc;
+  color: #111;
+  border: 1px solid #111;
+  border-radius: 0;
+}
+div.post.reply.highlighted {
+  background: #ffe680;
+  border-color: #5c4700;
+}
+div.post.reply.post-hover {
+  border: 1px solid #000;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+div.post.reply div.body a:link,
+div.post.reply div.body a:visited {
+  color: #000;
+}
+.intro span.subject {
+  color: #000;
+  font-weight: bold;
+}
+.intro span.name {
+  color: #000;
+  font-weight: bold;
+}
+.intro a.email span.name {
+  color: #000;
+}
+span.trip {
+  color: #4d4000;
+}
+p.fileinfo,
+span.omitted,
+.unimportant {
+  color: #4d4000;
+}
+input[type='text'],
+input[type='password'],
+input[type='number'],
+textarea,
+select {
+  background: #fffdf0;
+  color: #111;
+  border: 1px solid #111;
+}
+input[type='text']:focus,
+textarea:focus {
+  border-color: #000;
+  outline: none;
+}
+input[type='submit'],
+input[type='button'],
+button {
+  background: #111;
+  color: #f5c814;
+  border: 1px solid #111;
+  border-radius: 2px;
+  cursor: pointer;
+}
+input[type='submit']:hover,
+input[type='button']:hover,
+button:hover {
+  background: #333;
+}
+form table tr th {
+  background: #111;
+  color: #f5c814;
+}
+div.banner {
+  background: #111;
+  color: #f5c814;
+}
+div.banner a {
+  color: #f5c814;
+}
+hr {
+  border: none;
+  border-top: 1px solid #111;
+  height: 0;
+}
+div.pages {
+  background: #fff7cc;
+  color: #111;
+  border: 1px solid #111;
+  border-radius: 0;
+}
+div.pages a.selected {
+  color: #5c4700;
+}
+div.boardlist {
+  color: #4d4000;
+}
+div.boardlist a {
+  color: #000;
+}
+div.ban {
+  background: #fff7cc;
+  color: #111;
+  border: 1px solid #111;
+}
+div.ban h2 {
+  background: #111;
+  color: #f5c814;
+}
+.theme-catalog div.thread {
+  background: #fff7cc;
+  color: #111;
+  border: 1px solid #111;
+  border-radius: 0;
+}
+#options_div,
+#alert_div {
+  background: #fff7cc;
+  color: #111;
+  border: 1px solid #111;
+}
+.options_tab_icon {
+  color: #4d4000;
+}
+.options_tab_icon.active {
+  color: #5c4700;
+}
+#quick-reply table {
+  background: #fff7cc !important;
+  border-color: #111 !important;
+}
+::selection {
+  background: #000;
+  color: #f5c814;
+}
+div.post.reply {
+  box-shadow: 3px 3px 0 #111;
+}
+span.spoiler {
+  background: #111;
+  color: #111;
+}
+span.spoiler:hover {
+  color: #f5c814;
+}

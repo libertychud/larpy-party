@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check the tag matches manifest.json
+        run: |
+          VERSION=$(jq -r .version manifest.json)
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match manifest version $VERSION" >&2
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Lint
+        run: npx --yes web-ext@10 lint
+
+      - name: Build Firefox .xpi
+        run: |
+          npx --yes web-ext@10 build
+          mkdir dist
+          mv "web-ext-artifacts/larpy-party-$VERSION.xpi" "dist/larpy-party-$VERSION-firefox.xpi"
+
+      - name: Build Chrome .zip
+        run: |
+          mkdir chrome
+          unzip -q "dist/larpy-party-$VERSION-firefox.xpi" -d chrome
+          cd chrome
+          jq '.background = {service_worker: "background.js"} | del(.browser_specific_settings)' manifest.json > manifest.tmp
+          mv manifest.tmp manifest.json
+          zip -qr "../dist/larpy-party-$VERSION-chrome.zip" .
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "larpy.party $VERSION" --generate-notes
