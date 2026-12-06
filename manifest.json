@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "larpy.party",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "description": "Imageboard frontend for Larty.Party",
   "icons": {
     "48": "icons/icon-48.png",
