@@ -28,10 +28,26 @@
     return false;
   };
 
+  // Markup goes into the page through DOMParser rather than innerHTML: it builds an inert document (nothing runs),
+  // then the nodes move over. Everything passed here is LZ.html output (values escaped) or LZ.raw of sanitized HTML.
+  const fragment = safe => {
+    const f = document.createDocumentFragment();
+    f.append(...new DOMParser().parseFromString('<!doctype html><body>' + part(safe), 'text/html').body.childNodes);
+    return f;
+  };
   LZ.render = (el, safe) => {
-    if (el) el.innerHTML = part(safe);
+    if (el) el.replaceChildren(fragment(safe));
     return el;
   };
+  // like insertAdjacentHTML / outerHTML
+  LZ.insertHtml = (el, where, safe) => {
+    const f = fragment(safe);
+    if (where === 'beforebegin') el.before(f);
+    else if (where === 'afterbegin') el.prepend(f);
+    else if (where === 'afterend') el.after(f);
+    else el.append(f);
+  };
+  LZ.replaceHtml = (el, safe) => el.replaceWith(fragment(safe));
   LZ.$ = (sel, root = document) => root.querySelector(sel);
   LZ.$$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 

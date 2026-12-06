@@ -53,7 +53,8 @@
     const el = document.createElement('div');
     el.className = 'lz-modal';
     el.setAttribute('data-panel', id);
-    el.innerHTML = LZ.toHtml(
+    LZ.render(
+      el,
       html`<div class="lz-modal-bg" data-lz="closePanels"></div><div class="lz-modal-box${wide ? ' wide' : ''}"><a class="lz-modal-x" href="#" data-lz="closePanels" title="Close">×</a><h2>${title}</h2><div class="lz-modal-body">${body}</div></div>`
     );
     document.getElementById('lz-root').appendChild(el);
@@ -114,7 +115,7 @@
     const p = await findPost(id);
     if (pvFor !== a || !p) return;
     const pv = document.getElementById('pv');
-    pv.innerHTML = LZ.toHtml(LZ.postHTML(p, { preview: true }));
+    LZ.render(pv, LZ.postHTML(p, { preview: true }));
     pv.style.display = 'block';
     const r = a.getBoundingClientRect(),
       w = pv.offsetWidth,
@@ -158,7 +159,10 @@
       : thread
         ? 'Thread too long. [<a href="#" data-lz="clip">Show the whole thread</a>]'
         : 'Post too long. [<a href="#" data-lz="clip">Show the full post</a>]';
-    if (bar.innerHTML !== html) bar.innerHTML = html;
+    if (bar._html !== html) {
+      bar._html = html;
+      LZ.render(bar, LZ.raw(html));
+    }
   }
   LZ.on('clip', a => {
     const el = a.closest('.clipbar').previousElementSibling;

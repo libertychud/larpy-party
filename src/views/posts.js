@@ -76,10 +76,10 @@
     v.loop = true;
     v.muted = false;
     v.play().catch(() => {});
-    const close = '<span class="lz-vclose">[<a href="#" data-lz="vclose" data-v="' + box.id + '">Close</a>]</span>';
+    const close = html`<span class="lz-vclose">[<a href="#" data-lz="vclose" data-v="${box.id}">Close</a>]</span>`;
     const info = box.closest('.file') && box.closest('.file').querySelector('.fileinfo');
-    if (info) info.insertAdjacentHTML('beforeend', ' ' + close);
-    else box.insertAdjacentHTML('beforebegin', close);
+    if (info) LZ.insertHtml(info, 'beforeend', html` ${close}`);
+    else LZ.insertHtml(box, 'beforebegin', close);
   };
   LZ.on('vclose', el => {
     const box = document.getElementById(el.getAttribute('data-v'));
@@ -197,8 +197,9 @@
       qr = document.createElement('div');
       qr.id = 'quick-reply';
       qr.setAttribute('data-t', T);
-      qr.innerHTML =
-        LZ.toHtml(html`<div class="handle">Quick Reply <span class="unimportant">to No.${T}</span><a class="close-btn" href="#" data-lz="qrClose" title="Close">×</a></div>
+      LZ.render(
+        qr,
+        html`<div class="handle">Quick Reply <span class="unimportant">to No.${T}</span><a class="close-btn" href="#" data-lz="qrClose" title="Close">×</a></div>
         <form data-lz-submit="post" data-thread="${T}" data-qr="1"><table>
           <tr><td>${u ? html`<span class="name">${u.nickname || u.username}</span>` : html`<input type="text" name="anon_name" placeholder="Name" maxlength="35" value="${LZ.settings.name}">`}</td></tr>
           <tr><td><textarea name="content" rows="6" placeholder="Comment"></textarea><a href="#" class="lz-fmt-q lz-fmt-qr" data-lz="fmtHelp" title="Text formatting">[?]</a></td></tr>
@@ -310,7 +311,7 @@
     const data = await LZ.getThread(id);
     const box = document.getElementById('t' + id);
     if (data && box) {
-      box.outerHTML = LZ.toHtml(LZ.threadHTML(data, { onIndex: true }));
+      LZ.replaceHtml(box, LZ.threadHTML(data, { onIndex: true }));
       const nb = document.getElementById('t' + id);
       if (nb && nb.parentElement.classList.contains('tw')) nb.classList.add('open');
     }
@@ -328,11 +329,10 @@
     if (!LZ.user) return LZ.toast('Log in to react.', 'error');
     const old = el.parentElement.querySelector('.pick');
     if (old) return old.remove();
-    el.insertAdjacentHTML(
+    LZ.insertHtml(
+      el,
       'afterend',
-      LZ.toHtml(
-        html`<span class="pick">${LZ.REACTIONS.map(e => html`<a href="#" data-lz="react" data-kind="${el.getAttribute('data-kind')}" data-id="${el.getAttribute('data-id')}" data-emoji="${e}">${e}</a>`)}</span>`
-      )
+      html`<span class="pick">${LZ.REACTIONS.map(e => html`<a href="#" data-lz="react" data-kind="${el.getAttribute('data-kind')}" data-id="${el.getAttribute('data-id')}" data-emoji="${e}">${e}</a>`)}</span>`
     );
   });
   LZ.on('vote', async el => {
@@ -390,7 +390,7 @@
     const it = (act, text) => html`<li class="post-item" data-lz="pm" data-act="${act}" data-id="${id}" data-t="${T}">${text}</li>`;
     const menu = document.createElement('div');
     menu.className = 'post-menu post reply lz-pane'; // a themed reply box, so every theme colours it readably
-    menu.innerHTML = LZ.toHtml(html`<ul>
+    LZ.render(menu, html`<ul>
       <li class="post-submenu">Copy<span class="post-menu-arrow">»</span><ul>${it('copyLink', 'Link')}${it('copyNo', 'Post number')}${it('copyText', 'Text')}</ul></li>
       <li class="post-submenu">React<span class="post-menu-arrow">»</span><ul class="lz-rxmenu">${LZ.REACTIONS.map(e => html`<li class="post-item" data-lz="pm" data-act="react" data-emoji="${e}" data-id="${id}" data-t="${T}" title="React with ${e}">${e}</li>`)}</ul></li>
       ${LZ.user ? it('save', 'Save') : ''}
@@ -506,7 +506,7 @@
     }
     b = document.createElement('div');
     b.className = 'lz-fmtbar';
-    b.innerHTML = barHtml();
+    LZ.render(b, LZ.raw(barHtml()));
     b._ta = ta;
     host.insertAdjacentElement(chat ? 'beforebegin' : 'afterend', b);
     btn.classList.add('on');

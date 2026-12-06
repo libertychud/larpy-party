@@ -270,15 +270,15 @@
         byId.set(m.id, m);
         const el = document.getElementById('p' + m.id);
         if (el) {
-          if (el.getAttribute('data-sig') !== sig(m)) el.outerHTML = LZ.toHtml(chatLine(m, ms));
+          if (el.getAttribute('data-sig') !== sig(m)) LZ.replaceHtml(el, chatLine(m, ms));
           continue;
         }
         if (!old) {
           added++;
-          html_.push(LZ.toHtml(chatLine(m, ms)));
+          html_.push(chatLine(m, ms));
         }
       }
-      if (html_.length) box.insertAdjacentHTML(prepend ? 'afterbegin' : 'beforeend', html_.join(''));
+      if (html_.length) LZ.insertHtml(box, prepend ? 'afterbegin' : 'beforeend', html_);
       return added;
     }
 
@@ -300,7 +300,7 @@
       if (first) {
         first = false;
         olderLink();
-        if (!list.length) box.insertAdjacentHTML('beforeend', LZ.toHtml(sysLine('No messages yet. Say something!')));
+        if (!list.length) LZ.insertHtml(box, 'beforeend', sysLine('No messages yet. Say something!'));
       }
       topic();
       if (wasNear || force === 'bottom') log.scrollTop = log.scrollHeight;
@@ -387,11 +387,11 @@
         up.value = '';
         fileBar();
         document.getElementById('chatemos').classList.remove('on');
-        if (r.data && r.data.quarantined) box.insertAdjacentHTML('beforeend', LZ.toHtml(sysLine(LZ.PENDING_MEDIA + '.')));
+        if (r.data && r.data.quarantined) LZ.insertHtml(box, 'beforeend', sysLine(LZ.PENDING_MEDIA + '.'));
         heard = Date.now();
         await poll('bottom');
       } else {
-        box.insertAdjacentHTML('beforeend', LZ.toHtml(sysLine(r.error || "Couldn't send.")));
+        LZ.insertHtml(box, 'beforeend', sysLine(r.error || "Couldn't send."));
         log.scrollTop = log.scrollHeight;
       }
     });

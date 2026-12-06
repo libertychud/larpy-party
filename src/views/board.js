@@ -142,7 +142,7 @@
           .then(data => {
             const th = el.querySelector('.thread');
             if (data && ctx.alive() && th && !th.classList.contains('open'))
-              th.outerHTML = LZ.toHtml(LZ.threadHTML(data, { limit: LZ.settings.threadReplies, onIndex: true }));
+              LZ.replaceHtml(th, LZ.threadHTML(data, { limit: LZ.settings.threadReplies, onIndex: true }));
           })
           .finally(() => {
             active--;
@@ -253,7 +253,7 @@
       const mine = new Set([known.thread, ...(known.replies || [])].filter(p => p.is_you).map(p => String(p.id)));
       LZ.$$('#tbox .body a.lz-quote', app).forEach(a => {
         if (mine.has(a.getAttribute('data-quote')) && !(a.nextElementSibling && a.nextElementSibling.classList.contains('lz-you')))
-          a.insertAdjacentHTML('afterend', ' <span class="lz-you">(You)</span>');
+          LZ.insertHtml(a, 'afterend', LZ.html` <span class="lz-you">(You)</span>`);
       });
     };
     youMark();
@@ -271,7 +271,7 @@
       const box = document.getElementById('t' + id);
       if (!box) return;
       if (redraw) {
-        box.outerHTML = LZ.toHtml(LZ.threadHTML(fresh));
+        LZ.replaceHtml(box, LZ.threadHTML(fresh));
         known = fresh;
         youMark();
         if (st) st.textContent = '';
@@ -283,7 +283,7 @@
           el = document.getElementById('p' + p.id);
         if (o && el && JSON.stringify(o.backlinks || []) !== JSON.stringify(p.backlinks || [])) {
           const tmp = document.createElement('div');
-          tmp.innerHTML = LZ.toHtml(LZ.postHTML(p, { op: p.id === fresh.thread.id, thread: fresh.thread, opThread: fresh.thread }));
+          LZ.render(tmp, LZ.postHTML(p, { op: p.id === fresh.thread.id, thread: fresh.thread, opThread: fresh.thread }));
           const ni = tmp.querySelector('#p' + p.id + ' .intro'),
             oi = el.querySelector('.intro');
           if (ni && oi) oi.replaceWith(ni);
@@ -291,12 +291,11 @@
       }
       const added = (fresh.replies || []).filter(p => !old.has(p.id));
       if (added.length)
-        box
-          .querySelector('br.clear')
-          .insertAdjacentHTML(
-            'beforebegin',
-            LZ.toHtml(added.map(p => LZ.postHTML(p, { reactions: fresh.reactions, opThread: fresh.thread })))
-          );
+        LZ.insertHtml(
+          box.querySelector('br.clear'),
+          'beforebegin',
+          added.map(p => LZ.postHTML(p, { reactions: fresh.reactions, opThread: fresh.thread }))
+        );
       known = fresh;
       youMark();
       if (st) st.textContent = added.length ? added.length + ' new post' + (added.length > 1 ? 's' : '') : 'No new posts';
