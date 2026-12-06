@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.7
+
+- New "Media Pending Approval" picture with a transparent background, so it fits every theme.
+
 ## 0.5.6
 
 - Media waiting for moderator approval now shows the "Media Pending Approval" picture.
