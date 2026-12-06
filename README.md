@@ -7,6 +7,7 @@ Works in Firefox and Chrome. Unofficial, not affiliated with larty.party.
 
 - Boards, catalog, threads with auto-update and quick reply
 - Chat rooms, articles, profiles and notifications
+- Moderator dashboard for staff, with a preview mode anyone can try
 - 31 themes, forced anonymity and custom CSS
 - Switch back to the original site anytime from the toolbar button
 

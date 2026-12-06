@@ -14,7 +14,8 @@
     [/^\/u\/([^/]+)\/?$/, 'profile', m => ({ name: decodeURIComponent(m[1]) })],
     [/^\/bookmarks\/?$/, 'saved'],
     [/^\/account\/?$/, 'account'],
-    [/^\/(mod|articles\/new|article\/\d+\/edit)\/?$/, 'unsupported']
+    [/^\/mod\/?$/, 'mod'],
+    [/^\/(articles\/new|article\/\d+\/edit)\/?$/, 'unsupported']
   ];
   const EXTRA = { search: 'search', rules: 'rules' }; // /?lz=search&q=…
   LZ.views = LZ.views || {};

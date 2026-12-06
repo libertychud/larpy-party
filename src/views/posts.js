@@ -388,7 +388,8 @@
     btn.classList.add('post-btn-open');
     const id = btn.getAttribute('data-id'),
       T = btn.getAttribute('data-t'),
-      mine = !!btn.getAttribute('data-you');
+      mine = !!btn.getAttribute('data-you'),
+      p = LZ.postCache.get(+id);
     const it = (act, text) => html`<li class="post-item" data-lz="pm" data-act="${act}" data-id="${id}" data-t="${T}">${text}</li>`;
     const menu = document.createElement('div');
     menu.className = 'post-menu post reply lz-pane'; // a themed reply box, so every theme colours it readably
@@ -398,6 +399,7 @@
       ${LZ.user ? it('save', 'Save') : ''}
       ${it('report', 'Report')}
       ${mine ? it('del', 'Delete') : ''}
+      ${LZ.modRole() ? html`<li class="post-submenu">Mod<span class="post-menu-arrow">»</span><ul>${id === T ? html`${it('mod:pin', 'Pin / unpin')}${it('mod:lock', 'Lock / unlock')}` : ''}${it('mod:del', 'Delete for everyone')}${p && p.is_anon ? it('mod:banPoster', 'Ban poster') : p && p.user_id != null ? it('mod:banUser', 'Ban user') : ''}</ul></li>` : ''}
     </ul>`);
     const r = btn.getBoundingClientRect();
     menu.style.top = r.top + scrollY + 'px';
@@ -433,6 +435,7 @@
       id = +el.getAttribute('data-id'),
       T = el.getAttribute('data-t');
     closeMenu();
+    if (act.startsWith('mod:')) return LZ.modPost(act.slice(4), id, T);
     if (act === 'copyLink') return copy(location.origin + '/thread/' + T + (String(id) === T ? '' : '#p' + id), 'Link');
     if (act === 'copyNo') return copy('>>' + id, 'Post number');
     if (act === 'react') return LZ.doReact('post', id, el.getAttribute('data-emoji'));

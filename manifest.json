@@ -46,6 +46,7 @@
         "src/views/board.js",
         "src/views/rooms.js",
         "src/views/pages.js",
+        "src/views/mod.js",
         "src/boot.js"
       ],
       "css": ["styles/app.css"],

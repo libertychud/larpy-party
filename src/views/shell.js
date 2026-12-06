@@ -16,10 +16,10 @@
 
   // ---------- Nav bar: groups of links on the left and right, laid out in [options] → Nav ----------
   const boardId = t => 'b:' + LZ.slug(t);
-  const FIXED = ['home', 'overboard', 'rooms', 'articles', 'search', 'account', 'notifications', 'saved', 'logout', 'options'];
+  const FIXED = ['home', 'overboard', 'rooms', 'articles', 'search', 'account', 'notifications', 'saved', 'mod', 'logout', 'options'];
   const defaultNav = () => ({
     left: [['home', 'overboard'], LZ.BOARD_TAGS.map(boardId), ['rooms', 'articles']],
-    right: [['search'], ['account', 'notifications', 'saved', 'logout'], ['options']],
+    right: [['search'], ['account', 'notifications', 'saved', 'mod', 'logout'], ['options']],
     hidden: []
   });
   // The saved layout, cleaned up: unknown or repeated ids dropped, links it doesn't mention yet added
@@ -40,7 +40,10 @@
     for (const id of known) {
       if (seen.has(id)) continue;
       const boards = id.startsWith('b:') && [...out.left, ...out.right].find(g => g.some(x => x.startsWith('b:')));
-      (boards || out.hidden).push(id);
+      // [mod] (added later) joins the account links, before logout
+      const acct = id === 'mod' && [...out.left, ...out.right].find(g => g.includes('account'));
+      if (acct) acct.splice(acct.includes('logout') ? acct.indexOf('logout') : acct.length, 0, id);
+      else (boards || out.hidden).push(id);
     }
     return out;
   };
@@ -83,6 +86,8 @@
           return u && html`<a href="#" data-lz="notifs" class="${n ? 'lz-unread' : ''}">notifications${n ? ' (' + n + ')' : ''}</a>`;
         case 'saved':
           return u && a('/bookmarks', 'saved', view === 'bookmarks');
+        case 'mod':
+          return LZ.modRole() && a('/mod', 'mod', view === 'mod', 'Moderation dashboard');
         case 'logout':
           return u ? html`<a href="#" data-lz="logout">logout</a>` : html`<a href="#" data-lz="register">register</a>`;
         case 'options':
@@ -128,7 +133,13 @@
       <p style="margin-left:22px">Name to show: <input type="text" data-set="forcedAnonName" value="${s.forcedAnonName}" placeholder="Anonymous" maxlength="35" ${s.forcedAnon ? '' : 'disabled'}></p>
       <p>Replies shown per thread on board pages: <input type="number" min="0" max="50" data-set="threadReplies" value="${s.threadReplies}" style="width:60px"></p>
       <p>Max post height: <input type="number" min="0" max="10000" step="50" data-set="postMaxHeight" value="${s.postMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>
-      <p>Max thread height on board pages: <input type="number" min="0" max="20000" step="100" data-set="threadMaxHeight" value="${s.threadMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>`;
+      <p>Max thread height on board pages: <input type="number" min="0" max="20000" step="100" data-set="threadMaxHeight" value="${s.threadMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>
+      <p>Mod dashboard preview: <select data-set="modPreview">${[
+        ['', 'Off'],
+        ['janny', 'As janny'],
+        ['admin', 'As admin'],
+        ['owner', 'As owner']
+      ].map(([v, l]) => html`<option value="${v}" ${s.modPreview === v ? 'selected' : ''}>${l}</option>`)}</select> <span class="unimportant">(sample data at [ mod ], sends nothing)</span></p>`;
     if (id === 'nav') {
       const L = LZ.navLayout();
       const chip = id => html`<span class="lz-chip" draggable="true" data-nav="${id}">${navLabel(id)}</span>`;

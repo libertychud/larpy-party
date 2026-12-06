@@ -30,7 +30,22 @@
     return fallback;
   }
 
+  // Mod dashboard preview ([options] → General): nothing goes to /api/mod/, the caller gets a pretend success.
+  const isModPath = path => {
+    const p = new URL(path, location.origin).pathname.split('/').filter(Boolean);
+    return p[0] === 'api' && p[1] === 'mod';
+  };
+  function notSent(path, method, json, form) {
+    const f = json !== undefined ? json : form instanceof FormData ? Object.fromEntries(form) : form || {};
+    const fields = Object.entries(f || {})
+      .map(([k, v]) => k + '=' + (v && typeof v === 'object' && 'name' in v ? v.name : v))
+      .join(', ');
+    console.info('[larpy.party] mod preview, not sent:', method, path, fields);
+    return { ok: true, status: 200, data: null, error: null, preview: method + ' ' + path + (fields ? ' (' + fields + ')' : '') };
+  }
+
   async function request(path, { method = 'GET', json, form } = {}) {
+    if (LZ.settings && LZ.settings.modPreview && isModPath(path)) return notSent(path, method, json, form);
     const headers = {};
     let body;
     if (json !== undefined) {
@@ -141,6 +156,12 @@
     notifications: () => request('/api/notifications'),
     notificationsRead: () => request('/api/notifications/read', { method: 'POST' }),
     search: q => request('/api/search?q=' + encodeURIComponent(q)),
-    banners: () => request('/api/banners')
+    banners: () => request('/api/banners'),
+
+    // moderation (staff only; the server checks the role on every call)
+    modDashboard: () => request('/api/mod/dashboard'),
+    modSettings: () => request('/api/mod/site-settings'),
+    modBanners: () => request('/api/mod/banners'),
+    mod: (action, fields) => post('/api/mod/' + action, fields)
   };
 })();

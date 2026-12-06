@@ -5,6 +5,8 @@
 - Fixed larty.party loading broken until you clicked the toolbar button: larpy.party now asks for access to the site once and stays off until you allow it.
 - The Firefox download is now signed by Mozilla: it installs in any Firefox and updates itself.
 - The "No." link on posts is now **№** and opens the post in its thread.
+- New **[ mod ]** dashboard for moderators: approval queues, reports, keyword filters, raid mode, banners, flair, users and the moderation log. Staff also get a **Mod** entry in the post menu (pin, lock, delete, ban).
+- Anyone can try the dashboard with **[ options ] → General → Mod dashboard preview**. It shows sample data and never sends anything to the site.
 - Pages are now built the way Mozilla recommends for add-ons, ready for signing on addons.mozilla.org. Nothing looks different.
 - Now needs Firefox 140 or newer (Firefox for Android 142).
 

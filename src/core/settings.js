@@ -13,6 +13,7 @@
     postMaxHeight: 400,
     threadMaxHeight: 1200,
     customCss: '',
+    modPreview: '', // '' or a role ('janny', 'admin', 'owner'): the mod dashboard with sample data, nothing sent
     navLayout: null // see LZ.navLayout in shell.js
   };
 
@@ -21,6 +22,7 @@
     for (const k of Object.keys(out)) if (v && typeof v[k] === typeof out[k]) out[k] = v[k];
     if (!LZ.THEMES.some(t => t[0] === out.theme)) out.theme = '';
     if (!['date', 'relative'].includes(out.timeFormat)) out.timeFormat = 'date';
+    if (!['', 'janny', 'admin', 'owner'].includes(out.modPreview)) out.modPreview = '';
     return out;
   };
   LZ.settings = { ...LZ.DEFAULTS };

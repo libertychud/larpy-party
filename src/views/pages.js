@@ -179,7 +179,7 @@
     LZ.render(
       app,
       html`${header('Not here yet', '')}<div class="ban"><h2>Original site only</h2>
-    <p>Moderation, account settings and the article editor aren't rebuilt in larpy.party yet.</p>
+    <p>The article editor isn't rebuilt in larpy.party yet.</p>
     <p><input type="button" value="Use the original site" data-lz="useOriginal"></p></div>`
     );
   LZ.views.notFound = app =>

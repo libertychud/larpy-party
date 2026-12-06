@@ -1259,3 +1259,130 @@ html[data-lz] #pv .post.reply .body {
 #lz-root .lz-account td {
   text-align: left;
 }
+
+/* moderation dashboard (/mod): vichan's mod pages, fieldsets with tables */
+#lz-root .lz-mod {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+#lz-root .lz-mod-preview {
+  margin: 8px 0;
+  padding: 5px 8px;
+  text-align: center;
+  background: var(--hl);
+  border: 1px dashed var(--bd);
+}
+#lz-root .lz-mod-toc {
+  text-align: center;
+}
+#lz-root .lz-mod fieldset {
+  margin: 12px 0;
+  padding: 6px 10px 10px;
+  border: 1px solid var(--bd);
+  scroll-margin-top: 40px;
+}
+#lz-root .lz-mod legend {
+  padding: 0 4px;
+  font-weight: bold;
+}
+#lz-root .lz-mod-none {
+  margin: 4px 0;
+}
+#lz-root .lz-mod-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+#lz-root .lz-mod-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 220px;
+  margin: 0 !important;
+  padding: 6px;
+}
+#lz-root .lz-mod-item img,
+#lz-root .lz-mod-item video {
+  display: block;
+  max-width: 100%;
+  max-height: 150px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+#lz-root .lz-mod-item .body {
+  max-height: 80px;
+  overflow: auto;
+  margin: 0;
+  font-size: 9pt;
+}
+#lz-root .lz-mod-novideo {
+  padding: 40px 0;
+  text-align: center;
+  border: 1px dashed var(--bd);
+}
+#lz-root .lz-mod-acts {
+  margin-top: auto;
+}
+#lz-root .lz-mod-report {
+  display: block;
+  margin: 0 0 8px !important;
+  padding: 4px 8px;
+}
+#lz-root .lz-mod-report p {
+  margin: 4px 0;
+}
+#lz-root .lz-mod-thumb {
+  max-width: 160px;
+  max-height: 120px;
+  margin: 2px 6px 2px 0;
+}
+#lz-root .lz-mod-gone,
+#lz-root .lz-mod-on {
+  color: #d00;
+  font-weight: bold;
+}
+#lz-root .lz-mod-row {
+  margin: 4px 0;
+}
+#lz-root .lz-mod-row input[type='text'] {
+  width: 320px;
+  max-width: 60vw;
+}
+#lz-root .lz-mod-kw {
+  display: inline-block;
+  margin: 2px;
+  padding: 0 4px;
+  border: 1px solid var(--bd);
+}
+#lz-root .lz-mod-x {
+  text-decoration: none;
+  font-weight: bold;
+}
+#lz-root .lz-mod-banner {
+  position: relative;
+  display: inline-block;
+}
+#lz-root .lz-mod-banner img {
+  display: block;
+  height: 60px;
+}
+#lz-root .lz-mod-banner .lz-mod-x {
+  position: absolute;
+  top: 0;
+  right: 3px;
+}
+#lz-root .lz-mod-inline {
+  display: inline;
+  margin: 0;
+}
+#lz-root .lz-mod-raid td {
+  padding: 2px 16px 2px 0;
+}
+#lz-root .lz-mod-row input.lz-mod-id {
+  width: 70px;
+}
+#lz-root .lz-mod-row input.lz-mod-tag {
+  width: 120px;
+}
