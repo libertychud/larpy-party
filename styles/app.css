@@ -1356,6 +1356,9 @@ html[data-lz] #pv .post.reply .body {
   background: var(--hl);
   font-size: 9pt;
 }
+#lz-root .lz-adm-preview a.on {
+  font-weight: bold;
+}
 #lz-root .lz-adm {
   display: flex;
   min-height: 460px;

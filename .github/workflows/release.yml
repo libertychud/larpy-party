@@ -26,6 +26,9 @@ jobs:
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
+      - name: Make sure this is not a mod preview build
+        run: grep -q "modPreview: false" src/core/build.js
+
       - name: Release notes from CHANGELOG.md
         run: |
           awk -v h="## $VERSION" '$0 == h { f = 1; next } /^## / { if (f) exit } f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"

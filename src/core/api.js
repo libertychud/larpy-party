@@ -30,7 +30,7 @@
     return fallback;
   }
 
-  // Mod dashboard preview ([options] → General): nothing goes to /api/mod/, the caller gets a pretend success.
+  // Mod preview build (src/core/build.js): nothing goes to /api/mod/, the caller gets a pretend success.
   const isModPath = path => {
     const p = new URL(path, location.origin).pathname.split('/').filter(Boolean);
     return p[0] === 'api' && p[1] === 'mod';
@@ -45,7 +45,7 @@
   }
 
   async function request(path, { method = 'GET', json, form } = {}) {
-    if (LZ.settings && LZ.settings.modPreview && isModPath(path)) return notSent(path, method, json, form);
+    if (LZ.BUILD && LZ.BUILD.modPreview && isModPath(path)) return notSent(path, method, json, form);
     const headers = {};
     let body;
     if (json !== undefined) {

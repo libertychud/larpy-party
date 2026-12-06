@@ -35,6 +35,7 @@
       "js": [
         "vendor/vichan/themes.js",
         "src/core/util.js",
+        "src/core/build.js",
         "src/core/settings.js",
         "src/core/api.js",
         "src/core/format.js",

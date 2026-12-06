@@ -7,7 +7,7 @@ Works in Firefox and Chrome. Unofficial, not affiliated with larty.party.
 
 - Boards, catalog, threads with auto-update and quick reply
 - Chat rooms, articles, profiles and notifications
-- Moderator dashboard for staff, with a preview mode anyone can try
+- Moderator dashboard for staff
 - 31 themes, forced anonymity and custom CSS
 - Switch back to the original site anytime from the toolbar button
 
@@ -35,6 +35,17 @@ Download `larpy-party-<version>-firefox.xpi` and open it in Firefox (or drag it 
 git clone --depth 1 https://github.com/vichan-devel/vichan
 node tools/build-vichan.cjs path/to/vichan
 ```
+
+## Mod dashboard preview
+
+Staff see **[ mod ]** in the nav. To try the dashboard without a staff account, make a preview build:
+
+```sh
+node tools/build-mod-preview.cjs
+```
+
+It writes `web-ext-artifacts/larpy-party-<version>-modpreview.xpi`, an unsigned build to load from `about:debugging`.
+It shows sample data and sends nothing to the site's moderation API. Release builds never include this.
 
 ## License
 

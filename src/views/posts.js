@@ -326,7 +326,11 @@
     const r = chat ? await LZ.api.chatReact(id, emoji) : await LZ.api.react(id, emoji);
     if (LZ.result(r)) chat && LZ.roomPoll ? LZ.roomPoll() : LZ.threadUpdate ? LZ.threadUpdate(true, true) : LZ.refresh();
   };
-  LZ.on('react', el => LZ.doReact(el.getAttribute('data-kind'), el.getAttribute('data-id'), el.getAttribute('data-emoji')));
+  // staff: shift-click a reaction to see who reacted (and remove reactions), like the site
+  LZ.on('react', (el, e) => {
+    const args = [el.getAttribute('data-kind'), el.getAttribute('data-id'), el.getAttribute('data-emoji')];
+    return e && e.shiftKey && LZ.modRole() ? LZ.modReactors(...args) : LZ.doReact(...args);
+  });
   LZ.on('reactPick', el => {
     if (!LZ.user) return LZ.toast('Log in to react.', 'error');
     const old = el.parentElement.querySelector('.pick');

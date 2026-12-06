@@ -1,19 +1,22 @@
 // Moderation: the staff dashboard (/mod) and the Mod entries in the post menu.
 // Same endpoints and form fields as the site's own dashboard; the server checks the role on every request.
-// [options] → General → Mod dashboard preview shows it all with sample data to anyone; api.js then sends nothing to /api/mod/.
+// In a mod preview build (src/core/build.js, made by tools/build-mod-preview.cjs) anyone can open it with sample data,
+// and api.js sends nothing to /api/mod/. Release builds only show it to real staff.
 (() => {
   const LZ = self.LZ;
   const { html } = LZ;
   const ADMIN = ['owner', 'admin'];
 
-  LZ.modPreview = () => LZ.settings.modPreview || '';
+  // preview builds: the role being previewed (switchable on the dashboard); '' in release builds
+  let previewAs = 'admin';
+  LZ.modPreview = () => (LZ.BUILD && LZ.BUILD.modPreview ? previewAs : '');
   LZ.modRole = () => LZ.modPreview() || (LZ.isStaff(LZ.user) ? LZ.user.role : '');
   const onMod = () => ['/mod', '/mod/'].includes(location.pathname);
 
-  LZ.onSettings(key => {
-    if (key !== 'modPreview') return;
+  LZ.on('modAs', el => {
+    previewAs = el.getAttribute('data-role');
     LZ.rerenderNav();
-    if (onMod()) LZ.refresh();
+    LZ.refresh();
   });
 
   // ---------- sample data for the preview ----------
@@ -294,6 +297,61 @@
     else LZ.refresh();
   };
 
+  // ---------- reactions (shift-click a reaction), chat messages, articles ----------
+  const sampleReactors = {};
+  LZ.modReactors = async (kind, id, emoji) => {
+    let list;
+    if (LZ.modPreview()) {
+      const k = kind + ':' + id + ':' + emoji;
+      list = sampleReactors[k] || (sampleReactors[k] = [
+        { user_id: 11, nickname: 'someone' },
+        { user_id: 12, nickname: 'another_one' }
+      ]);
+    } else {
+      const r = await mod('reactors', { kind, id, emoji });
+      if (!r.ok) return LZ.toast(r.error || "Couldn't load who reacted.", 'error');
+      list = (r.data && r.data.reactors) || [];
+    }
+    LZ.closePanels();
+    LZ.panel(
+      'reactors',
+      'Who reacted ' + emoji,
+      html`${list.length
+        ? list.map(
+            u => html`<div class="row">${u.nickname} <a href="#" class="lz-adm-x" data-lz="modRxRemove" data-kind="${kind}" data-id="${id}" data-emoji="${emoji}" data-user="${u.user_id}">[remove]</a></div>`
+          )
+        : html`<p class="unimportant">Nobody has this reaction anymore.</p>`}${LZ.modPreview() ? html`<p class="unimportant">Preview: removing sends nothing.</p>` : ''}`
+    );
+  };
+  LZ.on('modRxRemove', async el => {
+    const kind = el.getAttribute('data-kind'),
+      id = el.getAttribute('data-id'),
+      emoji = el.getAttribute('data-emoji'),
+      user_id = el.getAttribute('data-user');
+    const r = await mod('remove-reaction', { kind, id, emoji, user_id });
+    if (!done(r, 'Reaction removed.')) return;
+    if (r.preview) {
+      const k = kind + ':' + id + ':' + emoji;
+      sampleReactors[k] = (sampleReactors[k] || []).filter(u => String(u.user_id) !== user_id);
+    } else if (kind === 'chat') LZ.roomPoll && LZ.roomPoll();
+    else LZ.refresh();
+    LZ.modReactors(kind, id, emoji);
+  });
+  LZ.on('cmoddel', async el => {
+    if (!confirm('Delete this chat message for everyone?')) return;
+    const r = await mod('chat/delete-message', { message_id: el.getAttribute('data-id') });
+    if (done(r, 'Message deleted.') && !r.preview) LZ.roomPoll && LZ.roomPoll();
+  });
+  LZ.on('artDel', async el => {
+    if (!confirm('Delete this entire article?')) return;
+    const r = await mod('delete-article', { article_id: el.getAttribute('data-id') });
+    if (done(r, 'Article deleted.') && !r.preview) LZ.go('/articles');
+  });
+  LZ.on('artFeature', async el => {
+    const r = await mod('article/feature', { article_id: el.getAttribute('data-id') });
+    if (done(r, 'Featured status changed.') && !r.preview) LZ.refresh();
+  });
+
   // ---------- the dashboard: a side menu, one pane at a time, keyboard shortcuts (the feel of the BQRD dashboard) ----------
   const ic = name => html`<i class="lz-ic lz-ic-${name}" aria-hidden="true"></i>`;
   const img = (x, path) => x._src || LZ.upload(path);
@@ -491,7 +549,7 @@
     const who = LZ.modPreview() ? 'preview as ' + role : ((LZ.user && (LZ.user.nickname || LZ.user.username)) || 'staff') + ' · ' + role;
     return html`<div class="lz-adm-wrap">
       <h2>${ic('shield')}Dashboard <span class="lz-adm-who">${who}</span></h2>
-      ${LZ.modPreview() ? html`<div class="lz-adm-preview">${ic('exclamation')}<b>Preview.</b> Sample data. Nothing you do here is sent to larty.party. Turn it off in [ options ] → General.</div>` : ''}
+      ${LZ.modPreview() ? html`<div class="lz-adm-preview">${ic('exclamation')}<b>Mod preview build.</b> Sample data. Nothing you do here is sent to larty.party. View as: ${['janny', 'admin', 'owner'].map(r => html`[<a href="#" data-lz="modAs" data-role="${r}"${r === role ? html` class="on"` : ''}>${r}</a>] `)}</div>` : ''}
       <div class="lz-adm">
         <nav class="lz-adm-nav">${tabs.map(t =>
           t === '-'
@@ -576,7 +634,7 @@
       return LZ.render(
         app,
         html`<div class="lz-adm-wrap lz-adm-narrow"><h2>${ic('lock')}Dashboard</h2><div class="lz-adm-empty">${ic('stop')}Staff only. You don't have access to this page.</div>
-        <p class="lz-adm-m" style="text-align:center">To look around anyway, pick a role under [ options ] → General → Mod dashboard preview. It uses sample data and sends nothing.</p></div>`
+</div>`
       );
     const want = params.query && params.query.get('tab');
     if (want) tab = want;

@@ -133,13 +133,7 @@
       <p style="margin-left:22px">Name to show: <input type="text" data-set="forcedAnonName" value="${s.forcedAnonName}" placeholder="Anonymous" maxlength="35" ${s.forcedAnon ? '' : 'disabled'}></p>
       <p>Replies shown per thread on board pages: <input type="number" min="0" max="50" data-set="threadReplies" value="${s.threadReplies}" style="width:60px"></p>
       <p>Max post height: <input type="number" min="0" max="10000" step="50" data-set="postMaxHeight" value="${s.postMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>
-      <p>Max thread height on board pages: <input type="number" min="0" max="20000" step="100" data-set="threadMaxHeight" value="${s.threadMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>
-      <p>Mod dashboard preview: <select data-set="modPreview">${[
-        ['', 'Off'],
-        ['janny', 'As janny'],
-        ['admin', 'As admin'],
-        ['owner', 'As owner']
-      ].map(([v, l]) => html`<option value="${v}" ${s.modPreview === v ? 'selected' : ''}>${l}</option>`)}</select> <span class="unimportant">(sample data at [ mod ], sends nothing)</span></p>`;
+      <p>Max thread height on board pages: <input type="number" min="0" max="20000" step="100" data-set="threadMaxHeight" value="${s.threadMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>`;
     if (id === 'nav') {
       const L = LZ.navLayout();
       const chip = id => html`<span class="lz-chip" draggable="true" data-nav="${id}">${navLabel(id)}</span>`;
