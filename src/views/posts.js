@@ -137,7 +137,7 @@
     if (opts.preview && !opts.opThread && p._opThread) opts = { ...opts, opThread: p._opThread };
     const files = LZ.filesOf(p);
     const bodyHtml = opts.bodyHtml || (p.is_deleted ? LZ.raw('<span class="unimportant">[deleted]</span>') : LZ.contentHtml(p.content));
-    const intro = html`<p class="intro">${opts.preview ? '' : html`<input type="checkbox" class="delete" id="delete_${p.id}" value="${p.id}" data-kind="${kind}">${kind === 'post' ? html`<a href="#" class="post-btn" title="Post menu" data-lz="pmenu" data-id="${p.id}" data-t="${T}" data-you="${p.is_you ? 1 : ''}">▶</a>` : ''}`}<label for="delete_${p.id}">${p.title ? html`<span class="subject">${p.title}</span> ` : ''}${nameBits(p, opts.opThread || (opts.op ? p : null))} ${LZ.vtime(p.created_at)}</label>&nbsp;<a class="post_no" href="/thread/${T}#p${p.id}" data-lz="hl" data-id="${p.id}">No.</a><a class="post_no" href="#" data-lz="cite" data-id="${p.id}" data-t="${T}" title="Reply to this post">${p.id}</a>${p.is_pinned ? html`<span class="lz-icon" title="Sticky">📌︎</span>` : ''}${p.is_locked ? html`<span class="lz-icon" title="Locked">🔒︎</span>` : ''}${op && opts.onIndex ? html` <a href="/thread/${T}">[Reply]</a>` : ''}${p.backlinks && p.backlinks.length && !opts.preview ? p.backlinks.map(b => html`<span class="mentioned unimportant"><a class="lz-quote" data-quote="${b}" href="#p${b}">&gt;&gt;${b}</a></span>`) : ''}</p>`;
+    const intro = html`<p class="intro">${opts.preview ? '' : html`<input type="checkbox" class="delete" id="delete_${p.id}" value="${p.id}" data-kind="${kind}">${kind === 'post' ? html`<a href="#" class="post-btn" title="Post menu" data-lz="pmenu" data-id="${p.id}" data-t="${T}" data-you="${p.is_you ? 1 : ''}">▶</a>` : ''}`}<label for="delete_${p.id}">${p.title ? html`<span class="subject">${p.title}</span> ` : ''}${nameBits(p, opts.opThread || (opts.op ? p : null))} ${LZ.vtime(p.created_at)}</label>&nbsp;<a class="post_no" href="/thread/${T}#p${p.id}" data-lz="hl" data-id="${p.id}" title="Go to this post in its thread">№</a><a class="post_no" href="#" data-lz="cite" data-id="${p.id}" data-t="${T}" title="Reply to this post">${p.id}</a>${p.is_pinned ? html`<span class="lz-icon" title="Sticky">📌︎</span>` : ''}${p.is_locked ? html`<span class="lz-icon" title="Locked">🔒︎</span>` : ''}${op && opts.onIndex ? html` <a href="/thread/${T}">[Reply]</a>` : ''}${p.backlinks && p.backlinks.length && !opts.preview ? p.backlinks.map(b => html`<span class="mentioned unimportant"><a class="lz-quote" data-quote="${b}" href="#p${b}">&gt;&gt;${b}</a></span>`) : ''}</p>`;
     const body = html`<div class="body">${LZ.raw(vichanClasses(LZ.toHtml(bodyHtml)))}${p.is_banned || p.author_banned ? html`<br><br><span class="public_ban">(USER WAS BANNED FOR THIS POST)</span>` : ''}</div>`;
     const pending = p.is_approved === 0 && (p.image_path || (p.images && p.images.length || p.video_path));
     const extra = html`${pending ? html`<div class="lz-pending">${LZ.pendingMedia()}</div>` : ''}${op && opts.thread && opts.thread.poll ? LZ.pollHTML(opts.thread.poll) : ''}${p.under_review ? html`<div class="unimportant">[awaiting review]</div>` : ''}${opts.preview ? '' : reactionsHTML(kind, p.id, (opts.reactions || {})[p.id] || p.reactions)}`;
@@ -244,12 +244,14 @@
     const q = document.getElementById('quick-reply');
     if (q) q.remove();
   });
+  // №: opens the post in its thread; already on that thread, it just highlights the post
   LZ.on('hl', el => {
-    const p = document.getElementById('p' + el.getAttribute('data-id'));
+    const href = el.getAttribute('href');
+    const p = location.pathname === href.split('#')[0] && document.getElementById('p' + el.getAttribute('data-id'));
     if (p) {
       LZ.flash(p);
       history.replaceState(history.state, '', '#p' + el.getAttribute('data-id'));
-    } else LZ.go(el.getAttribute('href'));
+    } else LZ.go(href);
   });
 
   LZ.onSubmit('post', async f => {
