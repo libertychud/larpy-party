@@ -3,11 +3,10 @@
 ## 0.5.9
 
 - Fixed larty.party loading broken until you clicked the toolbar button: larpy.party now asks for access to the site once and stays off until you allow it.
-- The Firefox download is now signed by Mozilla: it installs in any Firefox and updates itself.
 - The "No." link on posts is now **№** and opens the post in its thread.
 - New **[ mod ]** dashboard for moderators, with a side menu: Overview, Approval, Reports, Filters, Raid mode, Site, Users and Log. Keyboard shortcuts for working through the queues (j/k to move, a/r to approve or reject, d/x for reports). Staff also get a **Mod** entry in the post menu (delete and ban; admins can also pin and lock).
 - Staff can also delete and ban from chat rooms, approve images in articles, and shift-click a reaction to see who reacted and remove it. Admins can also delete or feature articles.
-- Pages are now built the way Mozilla recommends for add-ons, ready for signing on addons.mozilla.org. Nothing looks different.
+- Pages are now built the way Mozilla recommends for add-ons. Nothing looks different.
 - Now needs Firefox 140 or newer (Firefox for Android 142).
 
 ## 0.5.7

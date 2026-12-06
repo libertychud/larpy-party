@@ -27,7 +27,8 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Make sure this is not a mod preview build
-        run: grep -q "modPreview: false" src/core/build.js
+        run: |
+          grep -q "modPreview: false" src/core/build.js
 
       - name: Release notes from CHANGELOG.md
         run: |
@@ -56,12 +57,18 @@ jobs:
           zip -qr "$RUNNER_TEMP/dist/larpy-party-$VERSION-chrome.zip" .
 
       # Regular Firefox only installs (and auto-updates to) add-ons signed by Mozilla.
-      # Self-distributed ("unlisted") signing is automatic; the source code goes along for review.
-      - name: Sign Firefox .xpi on addons.mozilla.org
+      # With the AMO_JWT_ISSUER / AMO_JWT_SECRET secrets set, the .xpi is signed on addons.mozilla.org (unlisted,
+      # with the source code for review). Without them the unsigned build is published, as before.
+      - name: Firefox .xpi (signed when AMO keys are set)
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "No AMO keys: publishing the unsigned .xpi"
+            cp "$RUNNER_TEMP/unsigned.xpi" "$RUNNER_TEMP/dist/larpy-party-$VERSION-firefox.xpi"
+            exit 0
+          fi
           git archive --format=zip -o "$RUNNER_TEMP/source.zip" HEAD
           npx --yes web-ext@10 sign --channel unlisted --upload-source-code "$RUNNER_TEMP/source.zip" \
             --artifacts-dir "$RUNNER_TEMP/signed" --approval-timeout 900000
