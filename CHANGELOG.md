@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.6
+
+- Media waiting for moderator approval now shows the "Media Pending Approval" picture.
+
 ## 0.5.5
 
 - Checks for updates every time the browser starts, so new versions show up right away.
