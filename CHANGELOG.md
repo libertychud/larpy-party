@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.8
+
+- Pages are now built the way Mozilla recommends for add-ons, ready for signing on addons.mozilla.org. Nothing looks different.
+- Now needs Firefox 140 or newer (Firefox for Android 142).
+
 ## 0.5.7
 
 - New "Media Pending Approval" picture with a transparent background, so it fits every theme.
