@@ -92,7 +92,7 @@
         <tr><th>Bio</th><td><textarea name="bio" rows="5" cols="40" maxlength="2000">${LZ.decode(u.bio || '')}</textarea><br><input type="submit" value="Save bio"></td></tr>
       </table></form>
       <form data-lz-submit="profAvatar"><table>
-        <tr><th>Picture</th><td>${u.avatar_path && u.avatar_approved !== 0 ? html`<img src="${LZ.upload(u.avatar_path)}" alt="" style="max-width:80px;max-height:80px;display:block;margin-bottom:4px">` : ''}<input type="file" name="image" accept="image/*" required> <input type="submit" value="Upload"><br><span class="unimportant">A new picture shows once a moderator approves it.</span></td></tr>
+        <tr><th>Picture</th><td>${u.avatar_path && u.avatar_approved !== 0 ? html`<img src="${LZ.upload(u.avatar_path)}" alt="" style="max-width:80px;max-height:80px;display:block;margin-bottom:4px">` : ''}<input type="file" name="image" accept="image/*" required><a href="#" class="lz-file-clear" data-lz="fileClear" title="Remove file" hidden>×</a> <input type="submit" value="Upload"><br><span class="unimportant">A new picture shows once a moderator approves it.</span></td></tr>
       </table></form>`;
   LZ.on('editProfile', async () => {
     if (!LZ.user) return LZ.actions.login();

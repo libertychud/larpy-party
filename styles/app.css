@@ -588,6 +588,16 @@ html[data-lz] #lz-update[hidden] {
   display: none;
 }
 
+/* × after a file input */
+html[data-lz] a.lz-file-clear {
+  margin-left: 4px;
+  font-weight: bold;
+  text-decoration: none;
+}
+html[data-lz] a.lz-file-clear[hidden] {
+  display: none;
+}
+
 /* toast */
 html[data-lz] #msg {
   display: none;

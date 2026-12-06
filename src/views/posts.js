@@ -171,7 +171,7 @@
       <tr><th>Boards</th><td class="lz-tags">${LZ.BOARD_TAGS.map(t => html`<label><input type="checkbox" name="tag" value="${t}" ${t === tag ? 'checked' : ''}>${LZ.slug(t)}</label> `)}</td></tr>`
       }
       <tr><th>Comment</th><td><textarea name="content" id="body" rows="5" cols="35" maxlength="20000"></textarea> <a href="#" class="lz-fmt-q" data-lz="fmtHelp" title="Text formatting">[?]</a></td></tr>
-      <tr><th>File</th><td><input type="file" name="files" multiple accept="image/*,video/*"></td></tr>
+      <tr><th>File</th><td><input type="file" name="files" multiple accept="image/*,video/*"><a href="#" class="lz-file-clear" data-lz="fileClear" title="Remove file" hidden>×</a></td></tr>
     </table></form>`;
   };
 
@@ -192,7 +192,7 @@
         <form data-lz-submit="post" data-thread="${T}" data-qr="1"><table>
           <tr><td>${u ? html`<span class="name">${u.nickname || u.username}</span>` : html`<input type="text" name="anon_name" placeholder="Name" maxlength="35" value="${LZ.settings.name}">`}</td></tr>
           <tr><td><textarea name="content" rows="6" placeholder="Comment"></textarea><a href="#" class="lz-fmt-q lz-fmt-qr" data-lz="fmtHelp" title="Text formatting">[?]</a></td></tr>
-          <tr><td><input type="file" name="files" multiple accept="image/*,video/*"> <input type="submit" value="New Reply"></td></tr>
+          <tr><td><input type="file" name="files" multiple accept="image/*,video/*"><a href="#" class="lz-file-clear" data-lz="fileClear" title="Remove file" hidden>×</a> <input type="submit" value="New Reply"></td></tr>
         </table></form>`);
       document.getElementById('lz-root').appendChild(qr);
       const h = qr.querySelector('.handle');

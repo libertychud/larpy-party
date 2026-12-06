@@ -205,6 +205,20 @@
   };
 
   LZ.installUi = root => {
+    // the × after a file input: shown once a file is picked, clears the pick
+    const syncFileClear = input => {
+      const x = input.nextElementSibling;
+      if (x && x.classList.contains('lz-file-clear')) x.hidden = !input.files.length;
+    };
+    root.addEventListener('change', e => {
+      if (e.target.matches('input[type=file]')) syncFileClear(e.target);
+    });
+    root.addEventListener('reset', e => setTimeout(() => e.target.querySelectorAll('input[type=file]').forEach(syncFileClear)));
+    LZ.on('fileClear', x => {
+      const input = x.previousElementSibling;
+      input.value = '';
+      syncFileClear(input);
+    });
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(watchClips))).observe(root, { childList: true, subtree: true });
     watchClips(root);
     root.addEventListener('click', e => {
