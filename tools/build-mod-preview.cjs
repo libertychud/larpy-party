@@ -1,6 +1,6 @@
-// Builds web-ext-artifacts/larpy-party-<version>-modpreview.xpi: a copy of the extension where anyone can open the
-// mod dashboard ([ mod ]) with sample data, for trying it without a staff account. In that build api.js sends nothing
-// to /api/mod/, not even for real staff. The repo itself is not changed: the copy is made in a temp folder.
+// Builds web-ext-artifacts/larpy-party-<version>-modpreview.xpi: a copy of the extension where the mod dashboard
+// ([ mod ]) is open to any account. It calls the real API like a release build; when the server refuses the dashboard
+// (not staff) it shows sample data. The repo itself is not changed: the copy is made in a temp folder.
 //
 //   node tools/build-mod-preview.cjs
 //

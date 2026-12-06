@@ -30,22 +30,7 @@
     return fallback;
   }
 
-  // Mod preview build (src/core/build.js): nothing goes to /api/mod/, the caller gets a pretend success.
-  const isModPath = path => {
-    const p = new URL(path, location.origin).pathname.split('/').filter(Boolean);
-    return p[0] === 'api' && p[1] === 'mod';
-  };
-  function notSent(path, method, json, form) {
-    const f = json !== undefined ? json : form instanceof FormData ? Object.fromEntries(form) : form || {};
-    const fields = Object.entries(f || {})
-      .map(([k, v]) => k + '=' + (v && typeof v === 'object' && 'name' in v ? v.name : v))
-      .join(', ');
-    console.info('[larpy.party] mod preview, not sent:', method, path, fields);
-    return { ok: true, status: 200, data: null, error: null, preview: method + ' ' + path + (fields ? ' (' + fields + ')' : '') };
-  }
-
   async function request(path, { method = 'GET', json, form } = {}) {
-    if (LZ.BUILD && LZ.BUILD.modPreview && isModPath(path)) return notSent(path, method, json, form);
     const headers = {};
     let body;
     if (json !== undefined) {

@@ -1,15 +1,16 @@
 // Moderation: the staff dashboard (/mod) and the Mod entries in the post menu.
 // Same endpoints and form fields as the site's own dashboard; the server checks the role on every request.
-// In a mod preview build (src/core/build.js, made by tools/build-mod-preview.cjs) anyone can open it with sample data,
-// and api.js sends nothing to /api/mod/. Release builds only show it to real staff.
+// Release builds only show it to staff. A mod preview build (src/core/build.js, made by tools/build-mod-preview.cjs)
+// unlocks it for any account; it still talks to the real API, and when the server won't hand over the dashboard
+// (not staff) it shows sample data instead, so the layout can be tried out.
 (() => {
   const LZ = self.LZ;
   const { html } = LZ;
   const ADMIN = ['owner', 'admin'];
 
-  // preview builds: the role being previewed (switchable on the dashboard); '' in release builds
-  let previewAs = 'admin';
-  LZ.modPreview = () => (LZ.BUILD && LZ.BUILD.modPreview ? previewAs : '');
+  // preview builds: the role the dashboard is drawn for (switchable on it); '' in release builds
+  let previewAs = '';
+  LZ.modPreview = () => (LZ.BUILD && LZ.BUILD.modPreview ? previewAs || (LZ.isStaff(LZ.user) ? LZ.user.role : 'admin') : '');
   LZ.modRole = () => LZ.modPreview() || (LZ.isStaff(LZ.user) ? LZ.user.role : '');
   const onMod = () => ['/mod', '/mod/'].includes(location.pathname);
 
@@ -67,54 +68,40 @@
   });
   let sample = null;
   const getSample = () => sample || (sample = makeSample());
-  // in the preview an action changes the sample, so the page reacts like the real one would
-  const drop = (list, id) => {
-    const s = getSample();
-    if (Array.isArray(s[list])) s[list] = s[list].filter(x => String(x.id) !== String(id));
-  };
 
   // ---------- doing things ----------
-  // Every mod request goes through LZ.api (api.js), which refuses /api/mod/ while the preview is on.
   const mod = (path, fields) => LZ.api.mod(path, fields);
-  const done = (r, okMsg) => {
-    if (r.preview) {
-      LZ.toast('Preview, nothing sent: ' + r.preview, 'ok');
-      return true;
-    }
-    return LZ.result(r, (r.data && r.data.status) || okMsg || 'Done.');
-  };
+  const done = (r, okMsg) => LZ.result(r, (r.data && r.data.status) || okMsg || 'Done.');
   const reload = () => onMod() && LZ.refresh();
 
-  // button → endpoint, the form field the id goes in, and the sample list it leaves in the preview
+  // button → endpoint and the form field the id goes in
   const ACTS = {
-    'approve-image': { field: 'pid', list: 'queue', ok: 'Image approved.' },
-    'reject-image': { field: 'pid', list: 'queue', ok: 'Image blocked.' },
-    'approve-video': { field: 'pid', list: 'video_queue', ok: 'Video approved.' },
-    'reject-video': { field: 'pid', list: 'video_queue', ok: 'Video rejected.' },
-    'chat-approve-video': { path: 'chat/approve-video', field: 'message_id', list: 'chat_video_queue', ok: 'Video approved.' },
-    'chat-reject-video': { path: 'chat/reject-video', field: 'message_id', list: 'chat_video_queue', ok: 'Video rejected.' },
-    'chat-approve-image': { path: 'chat/approve-image', field: 'message_id', list: 'chat_queue', ok: 'Image approved.' },
-    'chat-reject-image': { path: 'chat/reject-image', field: 'message_id', list: 'chat_queue', ok: 'Image rejected.' },
-    'approve-avatar': { field: 'user_id', list: 'avatar_queue', ok: 'Picture approved.' },
-    'reject-avatar': { field: 'user_id', list: 'avatar_queue', ok: 'Picture rejected.' },
-    'remove-keyword': { field: 'keyword_id', list: 'blocked_keywords', ok: 'Keyword removed.' },
-    dismiss: { path: 'resolve-report', field: 'rid', extra: { reward_bad_faith: 0 }, list: 'reports', ok: 'Report dismissed.' },
-    'bad-faith': { path: 'resolve-report', field: 'rid', extra: { reward_bad_faith: 1 }, list: 'reports', ok: 'Report marked bad-faith.' },
+    'approve-image': { field: 'pid', ok: 'Image approved.' },
+    'reject-image': { field: 'pid', ok: 'Image blocked.' },
+    'approve-video': { field: 'pid', ok: 'Video approved.' },
+    'reject-video': { field: 'pid', ok: 'Video rejected.' },
+    'chat-approve-video': { path: 'chat/approve-video', field: 'message_id', ok: 'Video approved.' },
+    'chat-reject-video': { path: 'chat/reject-video', field: 'message_id', ok: 'Video rejected.' },
+    'chat-approve-image': { path: 'chat/approve-image', field: 'message_id', ok: 'Image approved.' },
+    'chat-reject-image': { path: 'chat/reject-image', field: 'message_id', ok: 'Image rejected.' },
+    'approve-avatar': { field: 'user_id', ok: 'Picture approved.' },
+    'reject-avatar': { field: 'user_id', ok: 'Picture rejected.' },
+    'remove-keyword': { field: 'keyword_id', ok: 'Keyword removed.' },
+    dismiss: { path: 'resolve-report', field: 'rid', extra: { reward_bad_faith: 0 }, ok: 'Report dismissed.' },
+    'bad-faith': { path: 'resolve-report', field: 'rid', extra: { reward_bad_faith: 1 }, ok: 'Report marked bad-faith.' },
     'delete-post': {
       field: 'pid',
       confirm: 'Delete this content for everyone?',
-      ok: 'Deleted.',
-      preview: id => getSample().reports.forEach(r => String(r.pid) === String(id) && (r.is_deleted = 1))
+      ok: 'Deleted.'
     },
-    'chat-dismiss': { path: 'resolve-chat-report', field: 'rid', list: 'chat_reports', ok: 'Report resolved.' },
+    'chat-dismiss': { path: 'resolve-chat-report', field: 'rid', ok: 'Report resolved.' },
     'chat-delete': {
       path: 'chat/delete-message',
       field: 'message_id',
       confirm: 'Delete this chat message for everyone?',
-      ok: 'Message deleted.',
-      preview: id => getSample().chat_reports.forEach(r => String(r.message_id) === String(id) && (r.msg_gone = 1))
+      ok: 'Message deleted.'
     },
-    'delete-banner': { field: 'banner_id', list: 'banners', ok: 'Banner deleted.' }
+    'delete-banner': { field: 'banner_id', ok: 'Banner deleted.' }
   };
   LZ.on('mod', async el => {
     const key = el.getAttribute('data-do'),
@@ -122,12 +109,7 @@
       a = ACTS[key];
     if (!a || (a.confirm && !confirm(a.confirm))) return;
     const r = await mod(a.path || key, { [a.field]: id, ...a.extra });
-    if (!done(r, a.ok)) return;
-    if (r.preview) {
-      if (a.list) drop(a.list, id);
-      if (a.preview) a.preview(id);
-    }
-    reload();
+    if (done(r, a.ok)) reload();
   });
 
   const field = (f, name) => f.elements.namedItem(name);
@@ -137,10 +119,7 @@
   LZ.onSubmit('modKeyword', async f => {
     const keyword = val(f, 'keyword');
     if (!keyword) return LZ.toast('Enter a keyword.', 'error');
-    const r = await mod('add-keyword', { keyword });
-    if (!done(r, 'Keyword blocked.')) return;
-    if (r.preview) getSample().blocked_keywords.push({ id: Date.now(), keyword });
-    reload();
+    if (done(await mod('add-keyword', { keyword }), 'Keyword blocked.')) reload();
   });
   LZ.onSubmit('modNukeKeyword', async f => {
     const keyword = val(f, 'keyword');
@@ -164,10 +143,7 @@
   LZ.onSubmit('modBanner', async f => {
     const input = field(f, 'image');
     if (!input || !input.files.length) return LZ.toast('Pick an image.', 'error');
-    const r = await mod('upload-banner', { image: input.files[0] });
-    if (!done(r, 'Banner uploaded.')) return;
-    if (r.preview) getSample().banners.push({ id: Date.now(), _src: pic(351, 121, input.files[0].name, '#3d4f7a') });
-    reload();
+    if (done(await mod('upload-banner', { image: input.files[0] }), 'Banner uploaded.')) reload();
   });
   LZ.onSubmit('modFlair', async f => {
     const target_id = val(f, 'target_id');
@@ -186,10 +162,7 @@
     const target_id = f.getAttribute('data-id'),
       new_role = val(f, 'new_role');
     if (!new_role) return;
-    const r = await mod('set-role', { target_id, new_role });
-    if (!done(r, 'Role updated.')) return;
-    if (r.preview) getSample().users.forEach(u => String(u.id) === target_id && (u.role = new_role));
-    reload();
+    if (done(await mod('set-role', { target_id, new_role }), 'Role updated.')) reload();
   });
 
   // raid mode: like the site, a toggle sets the opposite of what /api/mod/site-settings says now
@@ -200,25 +173,16 @@
   ];
   LZ.on('modToggle', async el => {
     const key = el.getAttribute('data-key');
-    let cur = '0';
-    if (LZ.modPreview()) cur = getSample().settings[key];
-    else {
-      const s = await LZ.api.modSettings();
-      if (s.ok && s.data) cur = s.data[key];
-    }
-    const value = cur === '1' ? '0' : '1';
-    const r = await mod('update-setting', { key, value });
-    if (!done(r, 'Updated.')) return;
-    if (r.preview) getSample().settings[key] = value;
-    reload();
+    const s = await LZ.api.modSettings();
+    const value = s.ok && s.data && s.data[key] === '1' ? '0' : '1';
+    if (done(await mod('update-setting', { key, value }), 'Updated.')) reload();
   });
   LZ.on('modRaidReset', async () => {
     if (!confirm('Reset all raid mode settings to normal?')) return;
     let last = null;
     for (const key of ['lock_registration', 'lock_anon_posting', 'raid_mode', 'pow_override']) {
       last = await mod('update-setting', { key, value: '0' });
-      if (last.preview) getSample().settings[key] = '0';
-      else if (!last.ok) break;
+      if (!last.ok) break;
     }
     if (done(last, 'All settings reset to normal.')) reload();
   });
@@ -234,7 +198,6 @@
   ];
   const durations = pick =>
     html`<select name="duration_hours">${DURATIONS.map(([v, l]) => html`<option value="${v}" ${v === pick ? 'selected' : ''}>${l}</option>`)}</select>`;
-  const previewNote = () => (LZ.modPreview() ? html`<p class="unimportant">Preview: pressing Ban sends nothing.</p>` : '');
   LZ.modBanUser = (userId, name) =>
     LZ.panel(
       'ban',
@@ -244,7 +207,7 @@
         <tr><th>Duration</th><td>${durations('24')}</td></tr>
         <tr><th>IP</th><td><label><input type="checkbox" name="ip_ban"> Also ban their most recent IP (hashed)</label></td></tr>
         <tr><th></th><td><input type="submit" value="Ban"></td></tr>
-      </table></form>${previewNote()}`
+      </table></form>`
     );
   LZ.modBanPoster = p => {
     const vpn =
@@ -263,7 +226,7 @@
         <tr><th>IP</th><td><label><input type="checkbox" name="ban_ip" checked> Ban this IP (hashed)</label><br><span class="unimportant">${vpn}</span></td></tr>
         ${p.anon_trip ? html`<tr><th>Tripcode</th><td><label><input type="checkbox" name="ban_trip" checked> Ban !${p.anon_trip}</label></td></tr>` : ''}
         <tr><th></th><td><input type="submit" value="Ban"></td></tr>
-      </table></form>${previewNote()}`
+      </table></form>`
     );
   };
   LZ.on('modBan', el => LZ.modBanUser(el.getAttribute('data-id'), el.getAttribute('data-name')));
@@ -276,7 +239,7 @@
         : await mod('ban', { target_id: id, duration_hours, ip_ban: ticked(f, 'ip_ban') });
     if (!done(r, 'Banned.')) return;
     LZ.closePanels();
-    if (!r.preview) LZ.refresh();
+    LZ.refresh();
   });
 
   // ---------- the post menu's Mod » entries (posts.js) ----------
@@ -292,26 +255,16 @@
       }[act] || [];
     if (!path || (ask && !confirm(ask))) return;
     const r = await mod(path, { pid: id });
-    if (!done(r, ok) || r.preview) return;
+    if (!done(r, ok)) return;
     if (act === 'del' && String(id) === String(T)) LZ.go('/board');
     else LZ.refresh();
   };
 
   // ---------- reactions (shift-click a reaction), chat messages, articles ----------
-  const sampleReactors = {};
   LZ.modReactors = async (kind, id, emoji) => {
-    let list;
-    if (LZ.modPreview()) {
-      const k = kind + ':' + id + ':' + emoji;
-      list = sampleReactors[k] || (sampleReactors[k] = [
-        { user_id: 11, nickname: 'someone' },
-        { user_id: 12, nickname: 'another_one' }
-      ]);
-    } else {
-      const r = await mod('reactors', { kind, id, emoji });
-      if (!r.ok) return LZ.toast(r.error || "Couldn't load who reacted.", 'error');
-      list = (r.data && r.data.reactors) || [];
-    }
+    const r = await mod('reactors', { kind, id, emoji });
+    if (!r.ok) return LZ.toast(r.error || "Couldn't load who reacted.", 'error');
+    const list = (r.data && r.data.reactors) || [];
     LZ.closePanels();
     LZ.panel(
       'reactors',
@@ -320,7 +273,7 @@
         ? list.map(
             u => html`<div class="row">${u.nickname} <a href="#" class="lz-adm-x" data-lz="modRxRemove" data-kind="${kind}" data-id="${id}" data-emoji="${emoji}" data-user="${u.user_id}">[remove]</a></div>`
           )
-        : html`<p class="unimportant">Nobody has this reaction anymore.</p>`}${LZ.modPreview() ? html`<p class="unimportant">Preview: removing sends nothing.</p>` : ''}`
+        : html`<p class="unimportant">Nobody has this reaction anymore.</p>`}`
     );
   };
   LZ.on('modRxRemove', async el => {
@@ -330,26 +283,23 @@
       user_id = el.getAttribute('data-user');
     const r = await mod('remove-reaction', { kind, id, emoji, user_id });
     if (!done(r, 'Reaction removed.')) return;
-    if (r.preview) {
-      const k = kind + ':' + id + ':' + emoji;
-      sampleReactors[k] = (sampleReactors[k] || []).filter(u => String(u.user_id) !== user_id);
-    } else if (kind === 'chat') LZ.roomPoll && LZ.roomPoll();
+    if (kind === 'chat') LZ.roomPoll && LZ.roomPoll();
     else LZ.refresh();
     LZ.modReactors(kind, id, emoji);
   });
   LZ.on('cmoddel', async el => {
     if (!confirm('Delete this chat message for everyone?')) return;
     const r = await mod('chat/delete-message', { message_id: el.getAttribute('data-id') });
-    if (done(r, 'Message deleted.') && !r.preview) LZ.roomPoll && LZ.roomPoll();
+    if (done(r, 'Message deleted.')) LZ.roomPoll && LZ.roomPoll();
   });
   LZ.on('artDel', async el => {
     if (!confirm('Delete this entire article?')) return;
     const r = await mod('delete-article', { article_id: el.getAttribute('data-id') });
-    if (done(r, 'Article deleted.') && !r.preview) LZ.go('/articles');
+    if (done(r, 'Article deleted.')) LZ.go('/articles');
   });
   LZ.on('artFeature', async el => {
     const r = await mod('article/feature', { article_id: el.getAttribute('data-id') });
-    if (done(r, 'Featured status changed.') && !r.preview) LZ.refresh();
+    if (done(r, 'Featured status changed.')) LZ.refresh();
   });
 
   // ---------- the dashboard: a side menu, one pane at a time, keyboard shortcuts (the feel of the BQRD dashboard) ----------
@@ -549,7 +499,7 @@
     const who = LZ.modPreview() ? 'preview as ' + role : ((LZ.user && (LZ.user.nickname || LZ.user.username)) || 'staff') + ' · ' + role;
     return html`<div class="lz-adm-wrap">
       <h2>${ic('shield')}Dashboard <span class="lz-adm-who">${who}</span></h2>
-      ${LZ.modPreview() ? html`<div class="lz-adm-preview">${ic('exclamation')}<b>Mod preview build.</b> Sample data. Nothing you do here is sent to larty.party. View as: ${['janny', 'admin', 'owner'].map(r => html`[<a href="#" data-lz="modAs" data-role="${r}"${r === role ? html` class="on"` : ''}>${r}</a>] `)}</div>` : ''}
+      ${LZ.modPreview() ? html`<div class="lz-adm-preview">${ic('exclamation')}<b>Mod preview build.</b> ${extra.sample ? html`larty.party wouldn't hand over the dashboard (${extra.sample}), so this shows <b>sample data</b>. Buttons still send real requests, and the server decides what you may do.` : 'Real data from larty.party.'} View as: ${['janny', 'admin', 'owner'].map(r => html`[<a href="#" data-lz="modAs" data-role="${r}"${r === role ? html` class="on"` : ''}>${r}</a>] `)}</div>` : ''}
       <div class="lz-adm">
         <nav class="lz-adm-nav">${tabs.map(t =>
           t === '-'
@@ -643,14 +593,14 @@
       wireFilters(app);
       showTab(tab, true);
     };
-    if (LZ.modPreview()) {
-      const s = getSample();
-      return draw(s, { settings: s.settings, banners: s.banners });
-    }
     if (!app.querySelector('.lz-adm-wrap')) LZ.render(app, html`<div class="lz-adm-wrap"><h2>${ic('shield')}Dashboard</h2><div class="lz-adm-empty">Loading…</div></div>`);
     const admin = ADMIN.includes(role);
     const [d, st, bn] = await Promise.all([LZ.api.modDashboard(), admin ? LZ.api.modSettings() : null, admin ? LZ.api.modBanners() : null]);
     if (!ctx.alive()) return;
+    if ((!d.ok || !d.data) && LZ.modPreview()) {
+      const s = getSample();
+      return draw(s, { settings: s.settings, banners: s.banners, sample: d.status ? 'HTTP ' + d.status + (d.error ? ': ' + d.error : '') : d.error || 'no data' });
+    }
     if (!d.ok || !d.data) return LZ.render(app, html`<div class="lz-adm-wrap"><h2>${ic('shield')}Dashboard</h2><div class="lz-adm-empty">${ic('stop')}Couldn't load the dashboard: ${d.error || 'no data'}</div></div>`);
     draw(d.data, { settings: st && st.ok ? st.data : null, banners: bn && bn.ok && Array.isArray(bn.data) ? bn.data : [] });
   };

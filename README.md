@@ -45,7 +45,8 @@ node tools/build-mod-preview.cjs
 ```
 
 It writes `web-ext-artifacts/larpy-party-<version>-modpreview.xpi`, an unsigned build to load from `about:debugging`.
-It shows sample data and sends nothing to the site's moderation API. Release builds never include this.
+The dashboard opens for any account and uses the real API; if the server won't hand it over, it shows sample data.
+The server still decides what each account may do. Release builds never include this.
 
 ## License
 
