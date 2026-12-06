@@ -243,8 +243,9 @@
 
   LZ.onSubmit('post', async f => {
     const thread = +f.getAttribute('data-thread');
-    const content = f.content.value,
-      files = [...f.files.files];
+    const field = name => f.elements.namedItem(name);
+    const content = field('content').value,
+      files = [...field('files').files];
     const fields = { content };
     const imgs = files.filter(x => x.type.startsWith('image/')),
       vid = files.find(x => x.type.startsWith('video/'));
@@ -252,7 +253,7 @@
     if (vid) fields.video = vid;
     if (!LZ.user) {
       fields.is_anon = '1';
-      fields.anon_name = f.anon_name ? f.anon_name.value : '';
+      fields.anon_name = field('anon_name') ? field('anon_name').value : '';
     }
     const btn = f.querySelector('input[type=submit]');
     let r;
@@ -265,7 +266,7 @@
       btn.disabled = false;
       btn.value = 'New Reply';
     } else {
-      fields.title = f.title.value;
+      fields.title = field('title').value;
       fields.tags = LZ.$$('input[name=tag]:checked', f)
         .map(x => x.value)
         .join(',');
