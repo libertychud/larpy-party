@@ -26,7 +26,7 @@ ext.runtime.onInstalled.addListener(async ({ reason }) => {
   await sync();
   if (reason === 'update') reloadSiteTabs(); // show the new version straight away
   checkUpdate(true);
-  if (!(await ext.permissions.contains(SITE))) ext.tabs.create({ url: ext.runtime.getURL('popup/popup.html?tab=1') });
+  if (!(await ext.permissions.contains(SITE))) ext.tabs.create({ url: ext.runtime.getURL('setup/setup.html') });
 });
 ext.permissions.onAdded.addListener(() => (queue = queue.then(sync).then(reloadSiteTabs, console.error)));
 ext.permissions.onRemoved.addListener(() => (queue = queue.then(sync).catch(console.error)));

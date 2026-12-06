@@ -36,10 +36,6 @@ header div.subtitle {
   float: right;
   margin-top: -2px;
 }
-/* opened in a tab after install (popup.html?tab=1) */
-body.tab {
-  margin: 40px auto;
-}
 form table {
   width: 100%;
   margin: 0;

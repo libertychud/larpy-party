@@ -35,7 +35,6 @@ const showTheme = id => {
 
 // Site access: Firefox asks for it separately (see background.js); until it's allowed the extension stays off.
 const SITE = { origins: ['*://larty.party/*', '*://*.larty.party/*'] };
-if (new URLSearchParams(location.search).has('tab')) document.body.classList.add('tab');
 async function showAccess() {
   $('access').hidden = await ext.permissions.contains(SITE);
 }

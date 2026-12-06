@@ -1,0 +1,50 @@
+/* Layout only: colours and fonts come from vichan's style.css (see setup.js). */
+body {
+  margin: 0;
+  background-image: none !important;
+}
+main {
+  max-width: 460px;
+  margin: 14vh auto 0;
+  padding: 0 16px;
+  text-align: center;
+}
+header h1 {
+  margin: 0;
+  font-size: 26pt;
+}
+header .subtitle {
+  margin: 2px 0 18px;
+  font-size: 9pt;
+}
+/* a vichan reply box (Yotsuba B) */
+.box {
+  padding: 14px 22px 10px;
+  background: #d6daf0;
+  border: 1px solid #b7c5d9;
+}
+.box h2 {
+  margin: 0 0 8px;
+  font-size: 14pt;
+}
+.box p {
+  margin: 0 0 12px;
+  font-size: 11pt;
+}
+.box p.unimportant {
+  font-size: 9pt;
+}
+#allow,
+a.button {
+  display: inline-block;
+  padding: 5px 18px;
+  font-size: 11pt;
+  cursor: pointer;
+}
+a.button {
+  border: 1px solid;
+  text-decoration: none;
+}
+[hidden] {
+  display: none !important;
+}
