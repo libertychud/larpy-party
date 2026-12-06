@@ -6,7 +6,7 @@
 
   LZ.renderShell = root => {
     root.innerHTML =
-      '<div class="boardlist" id="nav"></div><div id="app"></div><div class="boardlist bottom" id="navb"></div>' +
+      '<div class="boardlist" id="nav"></div><div id="lz-update" hidden></div><div id="app"></div><div class="boardlist bottom" id="navb"></div>' +
       '<footer><p class="unimportant" style="margin-top:20px;text-align:center;">larpy.party · styles from <a href="https://github.com/vichan-devel/vichan" target="_blank" rel="noopener">vichan</a> · content from <a href="/">LibertyParty</a> · [<a href="#" data-lz="useOriginal">Use the original site</a>]</p></footer>' +
       '<div id="pv"></div><div id="msg"></div>';
     document.documentElement.classList.add('desktop-style');

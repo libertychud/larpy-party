@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "larpy.party",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Your own imageboard-style frontend for LibertyParty (larty.party).",
   "icons": {
     "48": "icons/icon-48.png",
@@ -39,6 +39,7 @@
         "src/core/api.js",
         "src/core/format.js",
         "src/core/ui.js",
+        "src/core/update.js",
         "src/core/router.js",
         "src/views/shell.js",
         "src/views/posts.js",
@@ -57,7 +58,8 @@
       "strict_min_version": "128.0",
       "data_collection_permissions": {
         "required": ["none"]
-      }
+      },
+      "update_url": "https://github.com/libertychud/larpy-party/releases/latest/download/updates.json"
     }
   },
   "web_accessible_resources": [

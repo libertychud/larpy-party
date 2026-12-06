@@ -33,6 +33,27 @@ const showTheme = id => {
   });
 })();
 
+// "new version" line: the background script checks GitHub releases
+const current = ext.runtime.getManifest().version;
+$('version').textContent = 'v' + current;
+async function showUpdate() {
+  const { lzUpdate, lzUpdateDismissed } = await ext.storage.local.get(['lzUpdate', 'lzUpdateDismissed']);
+  const v = lzUpdate && lzUpdate.latest && lzUpdate.latest.version;
+  const on = v && LZ.isNewer(v, current) && v !== lzUpdateDismissed;
+  $('update').hidden = !on;
+  if (on) $('update-version').textContent = v;
+}
+showUpdate();
+ext.storage.onChanged.addListener((ch, area) => {
+  if (area === 'local' && (ch.lzUpdate || ch.lzUpdateDismissed)) showUpdate();
+});
+ext.runtime.sendMessage({ type: 'lzCheckUpdate' }).catch(() => {});
+$('update-now').addEventListener('click', () => {
+  $('update-now').value = 'Updating…';
+  $('update-now').disabled = true;
+  ext.runtime.sendMessage({ type: 'lzUpdateNow' }).finally(() => window.close());
+});
+
 function showState(on) {
   $('state').textContent = on ? 'on' : 'off (original site)';
 }

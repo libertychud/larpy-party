@@ -19,6 +19,15 @@
     v == null || v === false || v === true ? '' : v instanceof Safe ? v.s : Array.isArray(v) ? v.map(part).join('') : LZ.esc(v);
   LZ.html = (strs, ...vals) => new Safe(strs.reduce((a, s, i) => a + s + (i < vals.length ? part(vals[i]) : ''), ''));
   LZ.toHtml = part;
+  // Is version a newer than b? ("0.10.0" > "0.9.3")
+  LZ.isNewer = (a, b) => {
+    const pa = String(a).split('.').map(n => parseInt(n, 10) || 0),
+      pb = String(b).split('.').map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++)
+      if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+    return false;
+  };
+
   LZ.render = (el, safe) => {
     if (el) el.innerHTML = part(safe);
     return el;

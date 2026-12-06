@@ -30,6 +30,7 @@
   LZ.renderShell(root);
   LZ.applySettings();
   LZ.installUi(root);
+  LZ.startUpdates();
   html.setAttribute('data-lz', 'ready');
   const redraw = LZ.debounce(() => LZ.refresh(), 400);
   LZ.onSettings(key => {

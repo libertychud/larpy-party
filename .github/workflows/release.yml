@@ -27,7 +27,7 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Lint
-        run: npx --yes web-ext@10 lint
+        run: npx --yes web-ext@10 lint --self-hosted
 
       - name: Build Firefox .xpi
         run: |
@@ -43,6 +43,13 @@ jobs:
           jq '.background = {service_worker: "background.js"} | del(.browser_specific_settings)' manifest.json > manifest.tmp
           mv manifest.tmp manifest.json
           zip -qr "../dist/larpy-party-$VERSION-chrome.zip" .
+
+      - name: Write Firefox update manifest
+        run: |
+          ID=$(jq -r .browser_specific_settings.gecko.id manifest.json)
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/larpy-party-$VERSION-firefox.xpi"
+          jq -n --arg id "$ID" --arg v "$VERSION" --arg url "$URL" \
+            '{addons: {($id): {updates: [{version: $v, update_link: $url}]}}}' > dist/updates.json
 
       - name: Publish release
         env:

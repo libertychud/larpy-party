@@ -20,6 +20,19 @@ header div.subtitle {
   margin: 0;
   font-size: 8pt;
 }
+#update {
+  margin: 0 0 8px;
+  padding: 4px 6px;
+  font-size: 9pt;
+  border: 1px solid;
+}
+#update[hidden] {
+  display: none;
+}
+#update input {
+  float: right;
+  margin-top: -2px;
+}
 form table {
   width: 100%;
   margin: 0;

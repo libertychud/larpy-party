@@ -20,6 +20,48 @@ ext.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes.lzEnabled) return;
   queue = queue.then(sync).then(reloadSiteTabs, console.error);
 });
-ext.runtime.onInstalled.addListener(sync);
+ext.runtime.onInstalled.addListener(async ({ reason }) => {
+  await sync();
+  if (reason === 'update') reloadSiteTabs(); // show the new version straight away
+});
 ext.runtime.onStartup.addListener(sync);
 sync();
+
+// ---------- Updates: the latest GitHub release ----------
+const RELEASES = 'https://github.com/libertychud/larpy-party/releases/latest';
+const LATEST_API = 'https://api.github.com/repos/libertychud/larpy-party/releases/latest';
+const CHECK_EVERY = 6 * 60 * 60 * 1000;
+
+async function checkUpdate() {
+  const { lzUpdate } = await ext.storage.local.get('lzUpdate');
+  if (lzUpdate && Date.now() - lzUpdate.checkedAt < CHECK_EVERY) return;
+  let latest = lzUpdate ? lzUpdate.latest : null;
+  try {
+    const r = await fetch(LATEST_API, { headers: { Accept: 'application/vnd.github+json' } });
+    if (r.ok) {
+      const j = await r.json();
+      latest = { version: String(j.tag_name).replace(/^v/, ''), url: j.html_url };
+    }
+  } catch {}
+  await ext.storage.local.set({ lzUpdate: { checkedAt: Date.now(), latest } });
+}
+
+// Firefox installs the new .xpi itself (gecko.update_url in the manifest); otherwise open the release page.
+async function installUpdate() {
+  if (ext.runtime.getBrowserInfo) {
+    try {
+      const res = await ext.runtime.requestUpdateCheck();
+      if (res && res.status === 'update_available') return ext.runtime.reload();
+    } catch {}
+  }
+  const { lzUpdate } = await ext.storage.local.get('lzUpdate');
+  await ext.tabs.create({ url: (lzUpdate && lzUpdate.latest && lzUpdate.latest.url) || RELEASES });
+}
+
+ext.runtime.onMessage.addListener((msg, sender, respond) => {
+  const type = msg && msg.type;
+  const job = type === 'lzCheckUpdate' ? checkUpdate() : type === 'lzUpdateNow' ? installUpdate() : null;
+  if (!job) return;
+  job.then(() => respond(true), () => respond(false));
+  return true;
+});

@@ -12,7 +12,8 @@ Works in Firefox and Chrome. Unofficial, not affiliated with larty.party.
 
 ## Install
 
-Download the latest build from [Releases](../../releases/latest).
+Download the latest build from [Releases](../../releases/latest). When a new version is out, larpy.party shows an
+**Update** button: on Firefox it installs the update, on Chrome it opens the download page.
 
 ### Firefox
 

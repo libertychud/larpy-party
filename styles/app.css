@@ -572,6 +572,22 @@ html[data-lz] #options_div .lz-dragging {
   max-width: 95%;
 }
 
+/* "new version" notice under the board list */
+html[data-lz] #lz-update {
+  width: fit-content;
+  max-width: 90%;
+  margin: 6px auto 0;
+  padding: 3px 10px;
+  background: var(--post);
+  color: var(--text);
+  border: 1px solid var(--bd);
+  font-size: 12px;
+  text-align: center;
+}
+html[data-lz] #lz-update[hidden] {
+  display: none;
+}
+
 /* toast */
 html[data-lz] #msg {
   display: none;
