@@ -40,26 +40,38 @@ jobs:
       - name: Build Firefox .xpi
         run: |
           npx --yes web-ext@10 build
-          mkdir dist
-          mv "web-ext-artifacts/larpy-party-$VERSION.xpi" "dist/larpy-party-$VERSION-firefox.xpi"
+          mkdir "$RUNNER_TEMP/dist"
+          mv "web-ext-artifacts/larpy-party-$VERSION.xpi" "$RUNNER_TEMP/unsigned.xpi"
 
       - name: Build Chrome .zip
         run: |
-          mkdir chrome
-          unzip -q "dist/larpy-party-$VERSION-firefox.xpi" -d chrome
-          cd chrome
+          mkdir "$RUNNER_TEMP/chrome"
+          unzip -q "$RUNNER_TEMP/unsigned.xpi" -d "$RUNNER_TEMP/chrome"
+          cd "$RUNNER_TEMP/chrome"
           jq '.background = {service_worker: "background.js"} | del(.browser_specific_settings)' manifest.json > manifest.tmp
           mv manifest.tmp manifest.json
-          zip -qr "../dist/larpy-party-$VERSION-chrome.zip" .
+          zip -qr "$RUNNER_TEMP/dist/larpy-party-$VERSION-chrome.zip" .
+
+      # Regular Firefox only installs (and auto-updates to) add-ons signed by Mozilla.
+      # Self-distributed ("unlisted") signing is automatic; the source code goes along for review.
+      - name: Sign Firefox .xpi on addons.mozilla.org
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          git archive --format=zip -o "$RUNNER_TEMP/source.zip" HEAD
+          npx --yes web-ext@10 sign --channel unlisted --upload-source-code "$RUNNER_TEMP/source.zip" \
+            --artifacts-dir "$RUNNER_TEMP/signed" --approval-timeout 900000
+          mv "$RUNNER_TEMP"/signed/*.xpi "$RUNNER_TEMP/dist/larpy-party-$VERSION-firefox.xpi"
 
       - name: Write Firefox update manifest
         run: |
           ID=$(jq -r .browser_specific_settings.gecko.id manifest.json)
           URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/larpy-party-$VERSION-firefox.xpi"
           jq -n --arg id "$ID" --arg v "$VERSION" --arg url "$URL" \
-            '{addons: {($id): {updates: [{version: $v, update_link: $url}]}}}' > dist/updates.json
+            '{addons: {($id): {updates: [{version: $v, update_link: $url}]}}}' > "$RUNNER_TEMP/dist/updates.json"
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "larpy.party $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/dist/* --title "larpy.party $VERSION" --notes-file "$RUNNER_TEMP/notes.md"

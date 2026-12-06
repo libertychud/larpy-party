@@ -17,15 +17,8 @@ Download the latest build from [Releases](../../releases/latest). When a new ver
 
 ### Firefox
 
-Firefox only installs signed add-ons unless you turn that check off. The setting works in **Firefox Developer Edition,
-Nightly and ESR**; regular Firefox ignores it.
-
-1. Open `about:config`, search for `xpinstall.signatures.required` and set it to `false`.
-2. Download `larpy-party-<version>-firefox.xpi`.
-3. Open `about:addons`, click the gear icon → **Install Add-on From File…** and pick the `.xpi`.
-
-On regular Firefox you can still try it out: open `about:debugging#/runtime/this-firefox`, click
-**Load Temporary Add-on** and pick `manifest.json` from this repo. It's removed when Firefox restarts.
+Download `larpy-party-<version>-firefox.xpi` and open it in Firefox (or drag it onto a Firefox window), then click
+**Add**. It's signed by Mozilla, so it installs in any Firefox 140 or newer and keeps itself up to date.
 
 ### Chrome
 
