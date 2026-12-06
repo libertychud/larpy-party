@@ -2,6 +2,7 @@
 
 ## 0.5.8
 
+- Fixed larty.party loading broken until you clicked the toolbar button: larpy.party now asks for access to the site once and stays off until you allow it.
 - The Firefox download is now signed by Mozilla: it installs in any Firefox and updates itself.
 - The "No." link on posts is now **№** and opens the post in its thread.
 - Pages are now built the way Mozilla recommends for add-ons, ready for signing on addons.mozilla.org. Nothing looks different.

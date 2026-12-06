@@ -33,6 +33,17 @@ const showTheme = id => {
   });
 })();
 
+// Site access: Firefox asks for it separately (see background.js); until it's allowed the extension stays off.
+const SITE = { origins: ['*://larty.party/*', '*://*.larty.party/*'] };
+if (new URLSearchParams(location.search).has('tab')) document.body.classList.add('tab');
+async function showAccess() {
+  $('access').hidden = await ext.permissions.contains(SITE);
+}
+showAccess();
+$('access-allow').addEventListener('click', async () => {
+  if (await ext.permissions.request(SITE)) showAccess();
+});
+
 // "new version" line: the background script checks GitHub releases
 const current = ext.runtime.getManifest().version;
 $('version').textContent = 'v' + current;

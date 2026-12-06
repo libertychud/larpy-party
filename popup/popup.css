@@ -20,18 +20,25 @@ header div.subtitle {
   margin: 0;
   font-size: 8pt;
 }
+#access,
 #update {
   margin: 0 0 8px;
   padding: 4px 6px;
   font-size: 9pt;
   border: 1px solid;
 }
+#access[hidden],
 #update[hidden] {
   display: none;
 }
+#access input,
 #update input {
   float: right;
   margin-top: -2px;
+}
+/* opened in a tab after install (popup.html?tab=1) */
+body.tab {
+  margin: 40px auto;
 }
 form table {
   width: 100%;

@@ -1,12 +1,14 @@
 // Keeps the "takeover" rules (which stop larty.party's own app script) in sync with the on/off switch,
 // and reloads open larty.party tabs once the rules have actually switched.
 const ext = globalThis.browser || globalThis.chrome;
+// Firefox doesn't grant Manifest V3 host permissions at install. Without them our content scripts don't run, so the
+// takeover rules stay off until the user allows larty.party (popup → Allow), or the site would load broken.
+const SITE = { origins: ['*://larty.party/*', '*://*.larty.party/*'] };
 
 async function sync() {
   const { lzEnabled = true } = await ext.storage.local.get('lzEnabled');
-  await ext.declarativeNetRequest.updateEnabledRulesets(
-    lzEnabled ? { enableRulesetIds: ['takeover'] } : { disableRulesetIds: ['takeover'] }
-  );
+  const on = lzEnabled && (await ext.permissions.contains(SITE));
+  await ext.declarativeNetRequest.updateEnabledRulesets(on ? { enableRulesetIds: ['takeover'] } : { disableRulesetIds: ['takeover'] });
 }
 async function reloadSiteTabs() {
   try {
@@ -24,7 +26,10 @@ ext.runtime.onInstalled.addListener(async ({ reason }) => {
   await sync();
   if (reason === 'update') reloadSiteTabs(); // show the new version straight away
   checkUpdate(true);
+  if (!(await ext.permissions.contains(SITE))) ext.tabs.create({ url: ext.runtime.getURL('popup/popup.html?tab=1') });
 });
+ext.permissions.onAdded.addListener(() => (queue = queue.then(sync).then(reloadSiteTabs, console.error)));
+ext.permissions.onRemoved.addListener(() => (queue = queue.then(sync).catch(console.error)));
 ext.runtime.onStartup.addListener(() => {
   sync();
   checkUpdate(true);
