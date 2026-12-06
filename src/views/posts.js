@@ -139,7 +139,8 @@
     const bodyHtml = opts.bodyHtml || (p.is_deleted ? LZ.raw('<span class="unimportant">[deleted]</span>') : LZ.contentHtml(p.content));
     const intro = html`<p class="intro">${opts.preview ? '' : html`<input type="checkbox" class="delete" id="delete_${p.id}" value="${p.id}" data-kind="${kind}">${kind === 'post' ? html`<a href="#" class="post-btn" title="Post menu" data-lz="pmenu" data-id="${p.id}" data-t="${T}" data-you="${p.is_you ? 1 : ''}">▶</a>` : ''}`}<label for="delete_${p.id}">${p.title ? html`<span class="subject">${p.title}</span> ` : ''}${nameBits(p, opts.opThread || (opts.op ? p : null))} ${LZ.vtime(p.created_at)}</label>&nbsp;<a class="post_no" href="/thread/${T}#p${p.id}" data-lz="hl" data-id="${p.id}">No.</a><a class="post_no" href="#" data-lz="cite" data-id="${p.id}" data-t="${T}" title="Reply to this post">${p.id}</a>${p.is_pinned ? html`<span class="lz-icon" title="Sticky">📌︎</span>` : ''}${p.is_locked ? html`<span class="lz-icon" title="Locked">🔒︎</span>` : ''}${op && opts.onIndex ? html` <a href="/thread/${T}">[Reply]</a>` : ''}${p.backlinks && p.backlinks.length && !opts.preview ? p.backlinks.map(b => html`<span class="mentioned unimportant"><a class="lz-quote" data-quote="${b}" href="#p${b}">&gt;&gt;${b}</a></span>`) : ''}</p>`;
     const body = html`<div class="body">${LZ.raw(vichanClasses(LZ.toHtml(bodyHtml)))}${p.is_banned || p.author_banned ? html`<br><br><span class="public_ban">(USER WAS BANNED FOR THIS POST)</span>` : ''}</div>`;
-    const extra = html`${op && opts.thread && opts.thread.poll ? LZ.pollHTML(opts.thread.poll) : ''}${p.under_review ? html`<div class="unimportant">[awaiting review]</div>` : ''}${opts.preview ? '' : reactionsHTML(kind, p.id, (opts.reactions || {})[p.id] || p.reactions)}`;
+    const pending = p.is_approved === 0 && (p.image_path || (p.images && p.images.length || p.video_path));
+    const extra = html`${pending ? html`<div class="unimportant lz-pending">[${LZ.PENDING_MEDIA}]</div>` : ''}${op && opts.thread && opts.thread.poll ? LZ.pollHTML(opts.thread.poll) : ''}${p.under_review ? html`<div class="unimportant">[awaiting review]</div>` : ''}${opts.preview ? '' : reactionsHTML(kind, p.id, (opts.reactions || {})[p.id] || p.reactions)}`;
     if (op) return html`${filesHTML(files)}<div class="post op" id="p${p.id}">${intro}${body}${extra}${opts.omitted || ''}</div>`;
     return html`<div class="post reply${opts.preview ? ' post-hover' : ''}" id="${opts.preview ? '' : 'p' + p.id}">${intro}${filesHTML(files)}<div class="body"${files.length > 1 ? LZ.raw(' style="clear:both"') : ''}>${LZ.raw(vichanClasses(LZ.toHtml(bodyHtml)))}</div>${extra}</div>${opts.preview ? '' : LZ.raw('<br>')}`;
   };
@@ -287,7 +288,7 @@
       btn.disabled = false;
       btn.value = 'New Topic';
     }
-    if (!LZ.result(r, r.data && r.data.quarantined ? 'Posted. Your file is awaiting approval.' : 'Posted.')) return;
+    if (!LZ.result(r, r.data && r.data.quarantined ? 'Posted. ' + LZ.PENDING_MEDIA + '.' : 'Posted.')) return;
     f.reset();
     if (f.getAttribute('data-qr')) LZ.actions.qrClose();
     if (!thread && r.data && (r.data.id || r.data.thread_id)) return LZ.go('/thread/' + (r.data.id || r.data.thread_id));

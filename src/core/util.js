@@ -42,6 +42,8 @@
     return d.body.textContent || '';
   };
 
+  LZ.PENDING_MEDIA = 'Media Pending Approval and it Never Ends';
+
   // Dates: the server sends UTC "YYYY-MM-DD HH:MM:SS"
   LZ.date = s => {
     if (!s) return null;
