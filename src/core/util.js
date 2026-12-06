@@ -43,6 +43,9 @@
   };
 
   LZ.PENDING_MEDIA = 'Media Pending Approval and it Never Ends';
+  // the "Media Pending Approval" picture (styles/app.css), in place of media a moderator hasn't approved yet
+  LZ.pendingMedia = (cls = '') =>
+    LZ.html`<span class="lz-pending-img ${cls}" role="img" aria-label="${LZ.PENDING_MEDIA}" title="${LZ.PENDING_MEDIA}"></span>`;
 
   // Dates: the server sends UTC "YYYY-MM-DD HH:MM:SS"
   LZ.date = s => {

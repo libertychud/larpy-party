@@ -132,7 +132,7 @@
     const pending = m.image_path && m.is_approved === 0;
     const rx = Object.entries(m.reactions || {});
     return html`<div class="cl${m.is_you ? ' me' : ''}" id="p${m.id}" data-sig="${sig(m)}"><span class="tm" title="${LZ.full(m.created_at)}">[${hhmm(m.created_at)}]</span> <a class="nk" href="/u/${encodeURIComponent(nick)}" style="color:${nickCol(nick)}">&lt;${op}${nick}&gt;</a>${m.flair_tag ? html` <span class="flair">[${m.flair_tag}]</span>` : ''} ${LZ.formatChat(m.message, mine)}${m.author_banned ? html` <span class="banned">(USER WAS BANNED FOR THIS POST)</span>` : ''}
-      ${files.map(f => (f.kind === 'image' ? html`<a class="cm" href="${f.url}" target="_blank" rel="noopener"><img class="ci" src="${f.url}" loading="lazy" alt=""></a>` : LZ.videoThumb(f.url, 'ci')))}${pending ? html` <span class="muted">[${LZ.PENDING_MEDIA}]</span>` : ''}
+      ${files.map(f => (f.kind === 'image' ? html`<a class="cm" href="${f.url}" target="_blank" rel="noopener"><img class="ci" src="${f.url}" loading="lazy" alt=""></a>` : LZ.videoThumb(f.url, 'ci')))}${pending ? html` ${LZ.pendingMedia('lz-pending-sm')}` : ''}
       ${rx.length ? html`<span class="crx">${rx.map(([e, r]) => html`<a href="#" data-lz="react" data-kind="chat" data-id="${m.id}" data-emoji="${e}" title="${r.u || ''}">${e}${r.c}</a>`)}</span>` : ''}<span class="ma">[<a href="#" data-lz="creply" data-id="${m.id}">reply</a> / <a href="#" data-lz="reactPick" data-kind="chat" data-id="${m.id}">react</a> / ${m.is_you ? html`<a href="#" data-lz="cdel" data-id="${m.id}">delete</a>` : html`<a href="#" data-lz="creport" data-id="${m.id}">report</a>`}]</span></div>`;
   }
   // Hovering a >>123 link lights up the message it points to. Hovering a line shows its [reply / react / …] links;

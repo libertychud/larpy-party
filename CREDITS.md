@@ -19,6 +19,7 @@ The theme images live in `tools/assets/` and are inlined into `vendor/vichan/the
 | `wave.png` | MentisWave | Community meme image, resized. Source unknown. |
 | `brass.png` | TaxedBrass | Community meme image, resized. Source unknown. |
 | `mentiswave_bg.jpg` | MentisWave | Drawn for larpy.party (sun, mountains, grid). |
+| `pending-approval.png` | (all) | "Media Pending Approval" picture, shown in place of media awaiting moderation. |
 
 These images are not covered by this project's license and remain the property of their respective owners. If you own
 one of them and want it credited differently or removed, please open an issue.

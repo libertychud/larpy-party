@@ -38,7 +38,7 @@
       <div class="banner">Reading an article <a class="unimportant" href="/articles">[Return]</a></div>
       <div class="ban lz-article"><h2>${a.title}</h2>
         <p class="intro">by <span class="name">${a.author_name || 'Anonymous'}</span> ${LZ.vtime(a.created_at)}${a.category ? html` <span class="unimportant">[${a.category}]</span>` : ''}</p>
-        <div class="lz-art">${m ? (a.media_type === 'video' ? html`<video class="post-image" controls src="${m}"></video>` : html`<img class="post-image lz-zoom" src="${m}" alt="">`) : a.media_path ? html`<p class="unimportant">[${LZ.PENDING_MEDIA}]</p>` : ''}<div class="lz-md">${LZ.markdown(a.content)}</div><br class="clear"></div>
+        <div class="lz-art">${m ? (a.media_type === 'video' ? html`<video class="post-image" controls src="${m}"></video>` : html`<img class="post-image lz-zoom" src="${m}" alt="">`) : a.media_path ? LZ.pendingMedia() : ''}<div class="lz-md">${LZ.markdown(a.content)}</div><br class="clear"></div>
       </div><hr>
       <div class="thread lz-comments">${comments.length ? comments.map(c => LZ.postHTML(c, { reactions })) : html`<p class="unimportant">No comments yet.</p>`}<br class="clear"></div><hr>
       ${
@@ -70,7 +70,7 @@
       app,
       html`${header(u.nickname, u.role && u.role !== 'user' ? u.role : '')}
       <div class="ban lz-profile"><h2>Profile</h2>
-        ${u.avatar_path && u.avatar_approved !== 0 ? html`<img class="post-image" src="${LZ.upload(u.avatar_path)}" alt="">` : u.avatar_path ? html`<p class="unimportant">[Picture: ${LZ.PENDING_MEDIA}]</p>` : ''}
+        ${u.avatar_path && u.avatar_approved !== 0 ? html`<img class="post-image" src="${LZ.upload(u.avatar_path)}" alt="">` : u.avatar_path ? LZ.pendingMedia() : ''}
         <p>Name: <span class="name">${u.nickname}</span>${u.is_banned ? html` <span class="public_ban" style="display:inline">(banned)</span>` : ''}</p>
         <p>Joined: ${LZ.vdate(u.joined_at)}</p>
         ${u.bio ? html`<p>${LZ.formatText(LZ.decode(u.bio))}</p>` : ''}
