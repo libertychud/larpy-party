@@ -6,6 +6,7 @@ module.exports = {
   ignoreFiles: [
     'tools',
     'README.md',
+    'CHANGELOG.md',
     'web-ext-config.cjs',
     '.editorconfig',
     '.prettierrc.json',

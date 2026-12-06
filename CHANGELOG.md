@@ -1,0 +1,25 @@
+# Changelog
+
+## 0.5.5
+
+- Checks for updates every time the browser starts, so new versions show up right away.
+- New **Check for updates** link in the toolbar popup.
+
+## 0.5.4
+
+- **Options → General → Timestamps:** show post times as a date or as "5 minutes ago".
+- Media waiting for moderator approval now says "Media Pending Approval and it Never Ends".
+
+## 0.5.3
+
+- A **×** next to file pickers removes the file you picked.
+
+## 0.5.2
+
+- Update notice: when a new version is out, an **Update** button shows up on the site and in the toolbar popup.
+- Fixed the **New Topic** button doing nothing.
+- Buttons that fail now show an error instead of doing nothing.
+
+## 0.5.1
+
+- First release.

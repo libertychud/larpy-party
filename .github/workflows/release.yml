@@ -26,6 +26,14 @@ jobs:
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v h="## $VERSION" '$0 == h { f = 1; next } /^## / { if (f) exit } f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "CHANGELOG.md has no entry for $VERSION" >&2
+            exit 1
+          fi
+
       - name: Lint
         run: npx --yes web-ext@10 lint --self-hosted
 
@@ -54,4 +62,4 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "larpy.party $VERSION" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "larpy.party $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
