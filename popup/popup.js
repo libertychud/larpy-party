@@ -48,6 +48,15 @@ ext.storage.onChanged.addListener((ch, area) => {
   if (area === 'local' && (ch.lzUpdate || ch.lzUpdateDismissed)) showUpdate();
 });
 ext.runtime.sendMessage({ type: 'lzCheckUpdate' }).catch(() => {});
+$('update-check').addEventListener('click', async e => {
+  e.preventDefault();
+  const p = $('update-check');
+  p.textContent = 'Checking…';
+  await ext.runtime.sendMessage({ type: 'lzCheckUpdate', force: true }).catch(() => {});
+  await ext.storage.local.remove('lzUpdateDismissed');
+  await showUpdate();
+  p.textContent = $('update').hidden ? 'Up to date.' : '';
+});
 $('update-now').addEventListener('click', () => {
   $('update-now').value = 'Updating…';
   $('update-now').disabled = true;

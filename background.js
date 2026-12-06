@@ -23,18 +23,23 @@ ext.storage.onChanged.addListener((changes, area) => {
 ext.runtime.onInstalled.addListener(async ({ reason }) => {
   await sync();
   if (reason === 'update') reloadSiteTabs(); // show the new version straight away
+  checkUpdate(true);
 });
-ext.runtime.onStartup.addListener(sync);
+ext.runtime.onStartup.addListener(() => {
+  sync();
+  checkUpdate(true);
+});
 sync();
 
 // ---------- Updates: the latest GitHub release ----------
 const RELEASES = 'https://github.com/libertychud/larpy-party/releases/latest';
 const LATEST_API = 'https://api.github.com/repos/libertychud/larpy-party/releases/latest';
-const CHECK_EVERY = 6 * 60 * 60 * 1000;
+const CHECK_EVERY = 60 * 60 * 1000;
 
-async function checkUpdate() {
+// force: on browser start, on install/update and from the popup's "Check for updates"
+async function checkUpdate(force) {
   const { lzUpdate } = await ext.storage.local.get('lzUpdate');
-  if (lzUpdate && Date.now() - lzUpdate.checkedAt < CHECK_EVERY) return;
+  if (!force && lzUpdate && Date.now() - lzUpdate.checkedAt < CHECK_EVERY) return;
   let latest = lzUpdate ? lzUpdate.latest : null;
   try {
     const r = await fetch(LATEST_API, { headers: { Accept: 'application/vnd.github+json' } });
@@ -60,7 +65,7 @@ async function installUpdate() {
 
 ext.runtime.onMessage.addListener((msg, sender, respond) => {
   const type = msg && msg.type;
-  const job = type === 'lzCheckUpdate' ? checkUpdate() : type === 'lzUpdateNow' ? installUpdate() : null;
+  const job = type === 'lzCheckUpdate' ? checkUpdate(!!msg.force) : type === 'lzUpdateNow' ? installUpdate() : null;
   if (!job) return;
   job.then(() => respond(true), () => respond(false));
   return true;
