@@ -9,12 +9,21 @@ base.textContent = self.LZ.VICHAN_BASE || '';
 document.head.prepend(base);
 
 async function show() {
-  const ok = await ext.permissions.contains(SITE);
+  let ok = false;
+  try {
+    ok = await ext.permissions.contains(SITE);
+  } catch (e) {
+    console.error('[larpy.party] permission check failed', e); // show the Allow button anyway
+  }
   $('ask').hidden = ok;
   $('done').hidden = !ok;
 }
 show();
 $('allow').addEventListener('click', async () => {
-  if (await ext.permissions.request(SITE)) show();
+  try {
+    if (await ext.permissions.request(SITE)) show();
+  } catch (e) {
+    console.error('[larpy.party] permission request failed', e);
+  }
 });
 ext.permissions.onAdded.addListener(show);
