@@ -5,6 +5,7 @@
   LZ.THEMES = LZ.VICHAN_THEMES || [['', 'Yotsuba B']];
   LZ.DEFAULTS = {
     theme: '',
+    timeFormat: 'date', // 'date' (vichan's 12/06/26 (Sun) 16:20:01) or 'relative' (5 minutes ago)
     name: '',
     forcedAnon: false,
     forcedAnonName: 'Anonymous',
@@ -19,6 +20,7 @@
     const out = { ...LZ.DEFAULTS };
     for (const k of Object.keys(out)) if (v && typeof v[k] === typeof out[k]) out[k] = v[k];
     if (!LZ.THEMES.some(t => t[0] === out.theme)) out.theme = '';
+    if (!['date', 'relative'].includes(out.timeFormat)) out.timeFormat = 'date';
     return out;
   };
   LZ.settings = { ...LZ.DEFAULTS };

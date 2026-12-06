@@ -38,10 +38,19 @@
           p2(d.getSeconds())
       : '';
   };
+  // Post times, as a date or as "5 minutes ago" ([Options] → Timestamps); hovering shows the other one.
+  const timeText = s => (LZ.settings.timeFormat === 'relative' ? [LZ.ago(s), LZ.vdate(s)] : [LZ.vdate(s), LZ.ago(s)]);
   LZ.vtime = s => {
-    const d = LZ.date(s);
-    return html`<time datetime="${d ? d.toISOString() : ''}" title="${LZ.ago(s)}">${LZ.vdate(s)}</time>`;
+    const d = LZ.date(s),
+      [text, title] = timeText(s);
+    return html`<time datetime="${d ? d.toISOString() : ''}" data-t="${s || ''}" title="${title}">${text}</time>`;
   };
+  LZ.refreshTimes = () =>
+    LZ.$$('time[data-t]').forEach(t => {
+      [t.textContent, t.title] = timeText(t.getAttribute('data-t'));
+    });
+  LZ.onSettings(key => key === 'timeFormat' && LZ.refreshTimes());
+  setInterval(() => LZ.active && LZ.settings.timeFormat === 'relative' && LZ.refreshTimes(), 30000);
 
   LZ.filesOf = p => {
     const out = [];

@@ -120,6 +120,10 @@
     if (id === 'general')
       return html`<h2>General</h2>
       <p>Style: <select data-set="theme">${LZ.THEMES.map(([v, l]) => html`<option value="${v}" ${s.theme === v ? 'selected' : ''}>${l}</option>`)}</select></p>
+      <p>Timestamps: <select data-set="timeFormat">${[
+        ['date', 'Date and time (12/06/26 (Sun) 16:20:01)'],
+        ['relative', 'Relative (5 minutes ago)']
+      ].map(([v, l]) => html`<option value="${v}" ${s.timeFormat === v ? 'selected' : ''}>${l}</option>`)}</select></p>
       <p><label><input type="checkbox" data-set="forcedAnon" ${s.forcedAnon ? 'checked' : ''}> Forced anonymity</label> <span class="unimportant">(everyone shows up under one name)</span></p>
       <p style="margin-left:22px">Name to show: <input type="text" data-set="forcedAnonName" value="${s.forcedAnonName}" placeholder="Anonymous" maxlength="35" ${s.forcedAnon ? '' : 'disabled'}></p>
       <p>Replies shown per thread on board pages: <input type="number" min="0" max="50" data-set="threadReplies" value="${s.threadReplies}" style="width:60px"></p>
