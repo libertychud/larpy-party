@@ -7,6 +7,12 @@ copied and adapted by `tools/build-vichan.cjs`. They are used under vichan's lic
 [`vendor/vichan/LICENSE.md`](vendor/vichan/LICENSE.md).
 The post menu styles in `styles/app.css` are adapted from vichan's `js/post-menu.js` under the same license.
 
+## Silk icons
+
+The icons on the moderation dashboard are from the [Silk icon set](http://www.famfamfam.com/lab/icons/silk/) by Mark
+James, used under the [Creative Commons Attribution 2.5 License](http://creativecommons.org/licenses/by/2.5/). They are
+inlined into `styles/app.css`.
+
 ## Images in larpy.party's own themes
 
 The theme images live in `tools/assets/` and are inlined into `vendor/vichan/themes/*.css` by the build.

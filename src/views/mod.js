@@ -294,18 +294,23 @@
     else LZ.refresh();
   };
 
-  // ---------- the dashboard ----------
+  // ---------- the dashboard: a side menu, one pane at a time, keyboard shortcuts (the feel of the BQRD dashboard) ----------
+  const ic = name => html`<i class="lz-ic lz-ic-${name}" aria-hidden="true"></i>`;
   const img = (x, path) => x._src || LZ.upload(path);
-  const link = (key, id, label, cls = '') => html`<a href="#" class="${cls}" data-lz="mod" data-do="${key}" data-id="${id}">${label}</a>`;
-  const acts = (...links) => html`<div class="lz-mod-acts">${links.filter(Boolean).map((l, i) => html`${i ? ' ' : ''}[${l}]`)}</div>`;
-  const video = path => (path ? html`<video src="${LZ.upload(path)}" controls preload="metadata"></video>` : html`<div class="lz-mod-novideo">sample video</div>`);
-  const thumb = src => html`<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt=""></a>`;
-  const none = text => html`<p class="unimportant lz-mod-none">${text}</p>`;
-  const section = (id, title, count, body) =>
-    html`<fieldset id="mod-${id}"><legend>${title}${count == null ? '' : html` (${count})`}</legend>${body}</fieldset>`;
+  const tag = (text, cls = '') => html`<span class="lz-adm-tag ${cls}">${text}</span>`;
+  // an action link; sc = its keyboard shortcut on the focused card
+  const act = (icon, label, key, id, { sc = '', danger = false } = {}) =>
+    html`<a href="#" class="${danger ? 'danger' : ''}" data-lz="mod" data-do="${key}" data-id="${id}" data-sc="${sc}" title="${sc ? 'Shortcut: ' + sc : ''}">${ic(icon)}${label}</a>`;
+  const media = (src, isVideo) =>
+    isVideo
+      ? src
+        ? html`<video class="lz-adm-img" src="${src}" controls preload="metadata"></video>`
+        : html`<div class="lz-adm-img lz-adm-novideo">video</div>`
+      : html`<a href="${src}" target="_blank" rel="noopener"><img class="lz-adm-img" src="${src}" alt=""></a>`;
+  const empty = text => html`<div class="lz-adm-empty">${ic('tick')}${text}</div>`;
+  const sec = (icon, title, body, cls = '') => html`<div class="lz-adm-sec ${cls}"><h4>${ic(icon)}${title}</h4><div class="in">${body}</div></div>`;
+  const keys = (...pairs) => html`<div class="lz-adm-keys">${pairs.map(([k, t], i) => html`${i ? ' · ' : ''}<b>${k}</b> ${t}`)}</div>`;
   const reportHref = r => (r.article_id ? '/article/' + r.article_id : '/thread/' + (r.parent_id || r.pid) + '#p' + r.pid);
-  const card = (media, text, by, links) =>
-    html`<div class="post reply lz-mod-item">${media}${text ? html`<div class="body">${text}</div>` : ''}<div class="unimportant">${by}</div>${links}</div>`;
   const ROLES = [
     ['user', 'User'],
     ['author', 'Author'],
@@ -313,158 +318,282 @@
     ['admin', 'Admin']
   ];
 
-  function dashboard(d, role, extra) {
+  let tab = 'overview',
+    kind = 'all',
+    focusIdx = 0;
+  const tabsFor = admin => [
+    ['overview', 'Overview', 'house'],
+    ['approval', 'Approval', 'hourglass'],
+    ['reports', 'Reports', 'flag_red'],
+    ['filters', 'Filters', 'shield'],
+    '-',
+    ...(admin
+      ? [
+          ['raid', 'Raid mode', 'lock'],
+          ['site', 'Site', 'cog'],
+          '-'
+        ]
+      : []),
+    ['users', 'Users', 'group'],
+    ['log', 'Log', 'script']
+  ];
+
+  // everything waiting for approval, as one list
+  const waiting = d => {
+    const L = k => (Array.isArray(d[k]) ? d[k] : []);
+    const by = (s, at = true) => (s ? (at ? '@' : '') + s : 'Anonymous');
+    return [
+      ...L('queue').map(x => ({ group: 'images', kind: 'Image', id: x.id, src: img(x, x.image_path), text: LZ.contentHtml(x.content || ''), by: by(x.submitter), extra: x.phash ? 'hash ' + x.phash.slice(0, 12) : '', ok: 'approve-image', no: 'reject-image', noLabel: 'Block / ban' })),
+      ...L('video_queue').map(x => ({ group: 'videos', kind: 'Video', id: x.id, video: true, src: x.video_path ? LZ.upload(x.video_path) : '', text: LZ.contentHtml(x.content || ''), by: by(x.submitter), ok: 'approve-video', no: 'reject-video' })),
+      ...L('chat_queue').map(x => ({ group: 'chat', kind: 'Chat image', id: x.id, src: img(x, x.image_path), text: html`#${x.channel || ''}: ${x.message || ''}`, by: by(x.submitter, false), ok: 'chat-approve-image', no: 'chat-reject-image' })),
+      ...L('chat_video_queue').map(x => ({ group: 'chat', kind: 'Chat video', id: x.id, video: true, src: x.video_path ? LZ.upload(x.video_path) : '', text: html`#${x.channel || ''}: ${x.message || ''}`, by: by(x.submitter, false), ok: 'chat-approve-video', no: 'chat-reject-video' })),
+      ...L('avatar_queue').map(x => ({ group: 'avatars', kind: 'Profile picture', id: x.id, src: img(x, x.avatar_path), text: '', by: by(x.username), user: x.username, ok: 'approve-avatar', no: 'reject-avatar' }))
+    ];
+  };
+
+  function panes(d, role, extra) {
     const admin = ADMIN.includes(role);
     const L = k => (Array.isArray(d[k]) ? d[k] : []);
-    const queues = [
-      [
-        'queue',
-        'Image queue',
-        L('queue').map(x =>
-          card(
-            thumb(img(x, x.image_path)),
-            LZ.contentHtml(x.content || ''),
-            html`By: ${x.submitter ? '@' + x.submitter : 'Anonymous'} · Hash: ${(x.phash || '').slice(0, 12) || 'n/a'}`,
-            acts(link('approve-image', x.id, 'Approve'), link('reject-image', x.id, 'Block / ban'))
-          )
-        ),
-        'No files pending.'
-      ],
-      [
-        'video',
-        'Board video queue',
-        L('video_queue').map(x =>
-          card(video(x.video_path), LZ.contentHtml(x.content || ''), html`By: @${x.submitter || '?'}`, acts(link('approve-video', x.id, 'Approve'), link('reject-video', x.id, 'Reject')))
-        ),
-        'No videos pending.'
-      ],
-      [
-        'chatvideo',
-        'Chat video queue',
-        L('chat_video_queue').map(x =>
-          card(video(x.video_path), html`#${x.channel || ''}: ${x.message || ''}`, html`By: ${x.submitter || '?'}`, acts(link('chat-approve-video', x.id, 'Approve'), link('chat-reject-video', x.id, 'Reject')))
-        ),
-        'No videos pending.'
-      ],
-      [
-        'chatimg',
-        'Chat image queue',
-        L('chat_queue').map(x =>
-          card(
-            thumb(img(x, x.image_path)),
-            html`#${x.channel || ''}: ${x.message || ''}`,
-            html`By: ${x.submitter || '?'}`,
-            acts(link('chat-approve-image', x.id, 'Approve'), link('chat-reject-image', x.id, 'Reject'))
-          )
-        ),
-        'No chat images pending.'
-      ],
-      [
-        'avatars',
-        'Profile pictures',
-        L('avatar_queue').map(x =>
-          card(
-            thumb(img(x, x.avatar_path)),
-            '',
-            html`<a href="/u/${encodeURIComponent(x.username || '')}">@${x.username}</a>`,
-            acts(link('approve-avatar', x.id, 'Approve'), link('reject-avatar', x.id, 'Reject'))
-          )
-        ),
-        'No pictures pending.'
-      ]
-    ];
-    const reports = L('reports').map(
-      r => html`<div class="post reply lz-mod-report">
-        <p class="intro"><b>Report No.${r.id}</b> · ${r.location_label || ''} No.${r.pid}${r.post_report_count > 1 ? html` · ${r.post_report_count} reports` : ''}${r.is_deleted ? html` · <span class="lz-mod-gone">PURGED</span>` : ''} <a href="${reportHref(r)}">[Go to post]</a></p>
-        <div class="body">${r.post_body ? LZ.contentHtml(r.post_body) : html`<span class="unimportant">(no text)</span>`}</div>
-        ${(r._imgs || []).concat((r.images || []).map(p => LZ.upload(p))).map(src => html`<img class="lz-mod-thumb" src="${src}" alt="" loading="lazy">`)}
-        ${r.video_path ? html`<video class="lz-mod-thumb" src="${LZ.upload(r.video_path)}" controls preload="metadata"></video>` : ''}
-        <p>Reason: <b>"${r.reason || ''}"</b> <span class="unimportant">from @${r.reporter || '?'}</span></p>
-        ${acts(link('dismiss', r.id, 'Dismiss'), link('bad-faith', r.id, 'Mark bad-faith'), r.is_deleted ? '' : link('delete-post', r.pid, 'Delete post'))}
-      </div>`
-    );
-    const chatReports = L('chat_reports').map(
-      r => html`<div class="post reply lz-mod-report">
-        <p class="intro"><b>Chat report No.${r.id}</b> · #${r.channel || '?'} · message ${r.message_id}${r.msg_gone ? html` · <span class="lz-mod-gone">GONE</span>` : ''} <a href="/chat">[Open chat]</a></p>
-        <div class="body">${r.msg_body || html`<span class="unimportant">(no text)</span>`}</div>
-        <p>Reason: <b>"${r.reason || ''}"</b> <span class="unimportant">from @${r.reporter || '?'}</span></p>
-        ${acts(link('chat-dismiss', r.id, 'Dismiss'), r.msg_gone ? '' : link('chat-delete', r.message_id, 'Delete message'))}
-      </div>`
-    );
-    const keywords = html`
-      <form data-lz-submit="modKeyword" class="lz-mod-row"><input type="text" name="keyword" maxlength="100" placeholder="Add keyword or phrase…"> <input type="submit" value="Block"></form>
-      ${admin ? html`<form data-lz-submit="modNukeKeyword" class="lz-mod-row"><input type="text" name="keyword" maxlength="100" placeholder="Nuke all posts containing…"> <input type="submit" value="Nuke posts"></form>
-      <form data-lz-submit="modNukeAccounts" class="lz-mod-row"><input type="text" name="pattern" maxlength="100" placeholder="Ban + purge accounts with nickname containing…"> <input type="submit" value="Nuke accounts"></form>` : ''}
-      <p>${L('blocked_keywords').length ? L('blocked_keywords').map(k => html`<span class="lz-mod-kw">${k.keyword} ${link('remove-keyword', k.id, '×', 'lz-mod-x')}</span> `) : html`<span class="unimportant">No blocked keywords. Posts containing a keyword you add here are rejected.</span>`}</p>`;
+    const items = waiting(d);
+    const reports = L('reports'),
+      chatReports = L('chat_reports');
     const st = extra.settings || {};
-    const raid = html`<table class="lz-mod-raid">${RAID.map(
-      ([k, label]) =>
-        html`<tr><td>${label}</td><td><b class="${st[k] === '1' ? 'lz-mod-on' : ''}">${st[k] === '1' ? 'ON' : st[k] === '0' ? 'off' : '?'}</b></td><td><a href="#" data-lz="modToggle" data-key="${k}">[Toggle]</a></td></tr>`
-    )}</table>
-      <p><input type="button" value="Reset all to normal" data-lz="modRaidReset"></p>
-      <form data-lz-submit="modNukeRecent" class="lz-mod-row">Delete all posts and chat messages from the last <input type="number" name="hours" min="0" max="24" value="0" style="width:50px"> h <input type="number" name="minutes" min="0" max="59" value="0" style="width:50px"> min <input type="submit" value="Nuke"></form>`;
-    const banners = html`<form data-lz-submit="modBanner" class="lz-mod-row"><input type="file" name="image" accept="image/*"><a href="#" class="lz-file-clear" data-lz="fileClear" title="Remove file" hidden>×</a> <input type="submit" value="Upload"> <span class="unimportant">702×242</span></form>
-      ${(extra.banners || []).length ? html`<div class="lz-mod-grid">${extra.banners.map(b => html`<span class="lz-mod-banner"><img src="${img(b, b.path)}" alt="">${link('delete-banner', b.id, '×', 'lz-mod-x')}</span>`)}</div>` : none('No banners yet.')}`;
-    const tools = html`
-      <form data-lz-submit="modFlair" class="lz-mod-row">Flair for user ID <input type="text" name="target_id" class="lz-mod-id"> name colour <input type="text" name="flair_color" placeholder="#hex" class="lz-mod-id"> border <input type="text" name="flair_border" placeholder="#hex" class="lz-mod-id"> tag <input type="text" name="flair_tag" class="lz-mod-tag"> <input type="submit" value="Set flair"></form>
-      <form data-lz-submit="modUnban" class="lz-mod-row">Unban user ID <input type="text" name="target_id" class="lz-mod-id"> <input type="submit" value="Unban"></form>`;
-    const users = html`<table class="modlog"><tr><th>Name</th><th>ID</th><th>Role</th><th>False flags</th><th>Actions</th></tr>${L('users').map(
-      u => html`<tr><td><a href="/u/${encodeURIComponent(u.nickname || '')}">${u.nickname}</a></td><td>#${u.id}</td><td>${u.role}</td><td>${u.bad_reports_count || 0}</td><td>
-        ${admin ? html`<form data-lz-submit="modRole" data-id="${u.id}" class="lz-mod-inline"><select name="new_role"><option value="">Change role…</option>${ROLES.map(([v, l]) => html`<option value="${v}">${l}</option>`)}</select> <input type="submit" value="Set"></form> ` : ''}
-        <a href="#" data-lz="modBan" data-id="${u.id}" data-name="${u.nickname || ''}">[Ban]</a></td></tr>`
-    )}</table>`;
-    const log = L('logs').length
-      ? html`<table class="modlog"><tr><th>Staff</th><th>Time</th><th>Action</th><th>Details</th></tr>${L('logs').map(
-          e => html`<tr><td>@${e.staff_name}</td><td class="minimal">${LZ.vtime(e.created_at)}</td><td>${e.action_type}</td><td>${e.details}</td></tr>`
-        )}</table>`
-      : none('Nothing logged yet.');
+    const raidOn = RAID.filter(([k]) => st[k] === '1').length;
+    const tile = (n, label, to, hot) => html`<a href="#" class="lz-adm-tile${hot && n ? ' hot' : ''}" data-lz="modTab" data-tab="${to}"><b>${n}</b><span>${label}</span></a>`;
+    const logRows = rows =>
+      html`<table class="lz-adm-t"><tr><th>Staff</th><th>When</th><th>Action</th><th>Details</th></tr>${rows.map(
+        e => html`<tr><td>${ic('user')}${e.staff_name}</td><td>${LZ.vtime(e.created_at)}</td><td>${tag(e.action_type)}</td><td>${e.details}</td></tr>`
+      )}</table>`;
 
-    const toc = [
-      ...queues.map(([id, t, items]) => [id, t, items.length]),
-      ['reports', 'Reports', L('reports').length],
-      ['chatreports', 'Chat reports', L('chat_reports').length],
-      ['keywords', 'Keywords'],
-      ...(admin
-        ? [
-            ['raid', 'Raid mode'],
-            ['banners', 'Banners'],
-            ['tools', 'Flair & unban']
-          ]
-        : []),
-      ['users', 'Users'],
-      ['log', 'Log']
+    const overview = html`<h3>Overview</h3>
+      <div class="lz-adm-tiles">
+        ${tile(items.length, 'waiting for approval', 'approval', true)}
+        ${tile(reports.length + chatReports.length, 'open reports', 'reports', true)}
+        ${tile(L('blocked_keywords').length, 'blocked keywords', 'filters')}
+        ${tile(L('users').length, 'users', 'users')}
+        ${admin ? tile(raidOn ? 'ON' : 'off', raidOn ? raidOn + ' lockdown switch' + (raidOn > 1 ? 'es' : '') + ' on' : 'raid mode', 'raid', raidOn > 0) : ''}
+      </div>
+      ${sec('script', 'Latest moderation', L('logs').length ? logRows(L('logs').slice(0, 6)) : empty('Nothing logged yet.'))}
+      ${keys(['1–9', 'switch pane'], ['j / k', 'move between cards'], ['a', 'approve'], ['r', 'reject'], ['d', 'dismiss report'], ['x', 'delete post'])}`;
+
+    const groups = [
+      ['all', 'All'],
+      ['images', 'Images'],
+      ['videos', 'Videos'],
+      ['chat', 'Chat'],
+      ['avatars', 'Profile pictures']
     ];
-    return html`<div class="lz-mod">
-      ${LZ.modPreview() ? html`<div class="lz-mod-preview"><b>Preview as ${role}.</b> Sample data. Nothing you do here is sent to larty.party. Turn it off in [ options ] → General.</div>` : ''}
-      <p class="lz-mod-toc">${toc.map(([id, t, n], i) => html`${i ? ' / ' : ''}<a href="#mod-${id}">${t}${n ? html` <b>(${n})</b>` : ''}</a>`)}</p>
-      ${queues.map(([id, t, items, empty]) => section(id, t, items.length, items.length ? html`<div class="lz-mod-grid">${items}</div>` : none(empty)))}
-      ${section('reports', 'Open reports', L('reports').length, reports.length ? reports : none('No open reports.'))}
-      ${section('chatreports', 'Chat reports', L('chat_reports').length, chatReports.length ? chatReports : none('No chat reports.'))}
-      ${section('keywords', 'Blocked keywords', L('blocked_keywords').length, keywords)}
-      ${admin ? html`${section('raid', 'Raid mode', null, raid)}${section('banners', 'Banners', null, banners)}${section('tools', 'Flair & unban', null, tools)}` : ''}
-      ${section('users', 'Users & permissions', L('users').length, users)}
-      ${section('log', 'Moderation log', null, log)}
+    const approval = html`<h3>Approval <small>${items.length} waiting</small></h3>
+      ${keys(['j / k', 'move'], ['a', 'approve'], ['r', 'reject'])}
+      <div class="lz-adm-bar">${groups.map(([g, l]) => {
+        const n = g === 'all' ? items.length : items.filter(x => x.group === g).length;
+        return html`<a href="#" class="lz-adm-chip${kind === g ? ' on' : ''}" data-lz="modKind" data-kind="${g}">${l} (${n})</a>`;
+      })}</div>
+      ${items.length
+        ? items.map(
+            x => html`<div class="lz-adm-card pen" data-group="${x.group}">
+              <div class="lz-adm-hd">${tag(x.kind, 'amb')} <span class="lz-adm-m">by ${x.user ? html`<a href="/u/${encodeURIComponent(x.user)}">${x.by}</a>` : x.by}${x.extra ? ' · ' + x.extra : ''} · No.${x.id}</span></div>
+              <div class="lz-adm-row">${media(x.src, x.video)}${x.text ? html`<div class="lz-adm-body body">${x.text}</div>` : ''}</div>
+              <div class="lz-adm-act">${act('tick', 'Approve', x.ok, x.id, { sc: 'a' })}${act('cross', x.noLabel || 'Reject', x.no, x.id, { sc: 'r', danger: true })}</div>
+            </div>`
+          )
+        : empty('Nothing waiting. All caught up.')}`;
+
+    const reportsPane = html`<h3>Reports <small>${reports.length + chatReports.length} open</small></h3>
+      ${keys(['j / k', 'move'], ['d', 'dismiss'], ['f', 'mark bad-faith'], ['x', 'delete'])}
+      ${reports.length + chatReports.length
+        ? html`${reports.map(
+            r => html`<div class="lz-adm-card rep">
+              <div class="lz-adm-hd">${tag('POST', 'red')} <b>Report No.${r.id}</b> <span class="lz-adm-m">· ${r.location_label || ''} No.${r.pid} · from @${r.reporter || '?'}</span>${r.post_report_count > 1 ? html` ${tag(r.post_report_count + ' reports', 'amb')}` : ''}${r.is_deleted ? html` ${tag('PURGED', 'red')}` : ''}</div>
+              <div class="lz-adm-note">${ic('exclamation')}"${r.reason || ''}"</div>
+              <div class="lz-adm-row">${(r._imgs || []).concat((r.images || []).map(p => LZ.upload(p))).map(src => media(src))}${r.video_path ? media(LZ.upload(r.video_path), true) : ''}<div class="lz-adm-body body">${r.post_body ? LZ.contentHtml(r.post_body) : html`<span class="unimportant">(no text)</span>`}</div></div>
+              <div class="lz-adm-act">${act('cross', 'Dismiss', 'dismiss', r.id, { sc: 'd' })}${act('exclamation', 'Bad faith', 'bad-faith', r.id, { sc: 'f' })}${r.is_deleted ? '' : act('bin', 'Delete post', 'delete-post', r.pid, { sc: 'x', danger: true })}<a href="${reportHref(r)}">${ic('link_go')}Go to post</a></div>
+            </div>`
+          )}${chatReports.map(
+            r => html`<div class="lz-adm-card rep">
+              <div class="lz-adm-hd">${tag('CHAT', 'red')} <b>Chat report No.${r.id}</b> <span class="lz-adm-m">· #${r.channel || '?'} · message ${r.message_id} · from @${r.reporter || '?'}</span>${r.msg_gone ? html` ${tag('GONE', 'red')}` : ''}</div>
+              <div class="lz-adm-note">${ic('exclamation')}"${r.reason || ''}"</div>
+              <div class="lz-adm-body">${r.msg_body || html`<span class="unimportant">(no text)</span>`}</div>
+              <div class="lz-adm-act">${act('cross', 'Dismiss', 'chat-dismiss', r.id, { sc: 'd' })}${r.msg_gone ? '' : act('bin', 'Delete message', 'chat-delete', r.message_id, { sc: 'x', danger: true })}<a href="/chat">${ic('link_go')}Open chat</a></div>
+            </div>`
+          )}`
+        : empty('No open reports.')}`;
+
+    const filters = html`<h3>Filters</h3>
+      ${sec(
+        'shield',
+        'Blocked keywords',
+        html`<p class="lz-adm-m">Posts containing any of these are rejected.</p>
+        <form data-lz-submit="modKeyword" class="lz-adm-bar"><input type="text" name="keyword" maxlength="100" placeholder="Add a keyword or phrase…"> <input type="submit" value="Block"></form>
+        <div>${L('blocked_keywords').length ? L('blocked_keywords').map(k => html`<span class="lz-adm-kw">${k.keyword}<a href="#" data-lz="mod" data-do="remove-keyword" data-id="${k.id}" title="Remove">×</a></span>`) : html`<span class="lz-adm-m">No blocked keywords yet.</span>`}</div>`
+      )}
+      ${admin
+        ? sec(
+            'bomb',
+            'Mass delete',
+            html`<p class="lz-adm-m">These can't be undone.</p>
+            <form data-lz-submit="modNukeKeyword" class="lz-adm-bar"><input type="text" name="keyword" maxlength="100" placeholder="Delete every post containing…"> <input type="submit" value="Nuke posts" class="danger"></form>
+            <form data-lz-submit="modNukeAccounts" class="lz-adm-bar"><input type="text" name="pattern" maxlength="100" placeholder="Ban and purge accounts whose nickname contains…"> <input type="submit" value="Nuke accounts" class="danger"></form>`,
+            'danger'
+          )
+        : ''}`;
+
+    const raid = html`<h3>Raid mode</h3>
+      ${sec(
+        'lock',
+        'Lockdown switches',
+        html`<table class="lz-adm-t lz-adm-auto">${RAID.map(
+          ([k, label]) =>
+            html`<tr><td>${ic(st[k] === '1' ? 'lock' : 'lock_open')}${label}</td><td>${st[k] === '1' ? tag('ON', 'red') : st[k] === '0' ? tag('off') : tag('?')}</td><td><a href="#" data-lz="modToggle" data-key="${k}">${st[k] === '1' ? 'Turn off' : 'Turn on'}</a></td></tr>`
+        )}</table>
+        <p><input type="button" value="Reset all to normal" data-lz="modRaidReset"></p>`
+      )}
+      ${sec(
+        'bomb',
+        'Delete recent posts',
+        html`<form data-lz-submit="modNukeRecent" class="lz-adm-bar">Everything from the last <input type="number" name="hours" min="0" max="24" value="0" class="lz-adm-num"> h <input type="number" name="minutes" min="0" max="59" value="0" class="lz-adm-num"> min <input type="submit" value="Nuke" class="danger"></form>`,
+        'danger'
+      )}`;
+
+    const site = html`<h3>Site</h3>
+      ${sec(
+        'cog',
+        'Banners',
+        html`<form data-lz-submit="modBanner" class="lz-adm-bar"><input type="file" name="image" accept="image/*"><a href="#" class="lz-file-clear" data-lz="fileClear" title="Remove file" hidden>×</a> <input type="submit" value="Upload"> <span class="lz-adm-m">702×242</span></form>
+        <div class="lz-adm-banners">${(extra.banners || []).length ? extra.banners.map(b => html`<span><img src="${img(b, b.path)}" alt=""><a href="#" data-lz="mod" data-do="delete-banner" data-id="${b.id}" title="Delete banner">${ic('bin')}</a></span>`) : html`<span class="lz-adm-m">No banners yet.</span>`}</div>`
+      )}
+      ${sec(
+        'user',
+        'Flair',
+        html`<form data-lz-submit="modFlair" class="lz-adm-bar">User ID <input type="text" name="target_id" class="lz-adm-num"> name colour <input type="text" name="flair_color" placeholder="#hex" class="lz-adm-num"> border <input type="text" name="flair_border" placeholder="#hex" class="lz-adm-num"> tag <input type="text" name="flair_tag" class="lz-adm-mid"> <input type="submit" value="Set flair"></form>`
+      )}
+      ${sec('key', 'Unban', html`<form data-lz-submit="modUnban" class="lz-adm-bar">User ID <input type="text" name="target_id" class="lz-adm-num"> <input type="submit" value="Unban"></form>`)}`;
+
+    const users = html`<h3>Users <small>${L('users').length}</small></h3>
+      <div class="lz-adm-bar">${ic('magnifier')}<input type="text" data-filter="users" placeholder="Filter by name, ID or role…" class="lz-adm-mid"></div>
+      <table class="lz-adm-t" data-rows="users"><tr><th>Name</th><th>ID</th><th>Role</th><th>False flags</th><th>Actions</th></tr>${L('users').map(
+        u => html`<tr><td>${ic('user')}<a href="/u/${encodeURIComponent(u.nickname || '')}">${u.nickname}</a></td><td>#${u.id}</td><td>${tag(u.role, ADMIN.includes(u.role) ? 'red' : u.role === 'janny' ? 'amb' : '')}</td><td>${u.bad_reports_count >= 3 ? tag(u.bad_reports_count, 'red') : u.bad_reports_count || 0}</td><td class="lz-adm-act">
+          ${admin ? html`<form data-lz-submit="modRole" data-id="${u.id}" class="lz-adm-inline"><select name="new_role"><option value="">Change role…</option>${ROLES.map(([v, l]) => html`<option value="${v}">${l}</option>`)}</select> <input type="submit" value="Set"></form>` : ''}
+          <a href="#" class="danger" data-lz="modBan" data-id="${u.id}" data-name="${u.nickname || ''}">${ic('stop')}Ban</a></td></tr>`
+      )}</table>`;
+
+    const log = html`<h3>Moderation log</h3>
+      <div class="lz-adm-bar">${ic('magnifier')}<input type="text" data-filter="log" placeholder="Filter by staff, action or details…" class="lz-adm-mid"></div>
+      ${L('logs').length ? html`<div data-rows="log">${logRows(L('logs'))}</div>` : empty('Nothing logged yet.')}`;
+
+    return { overview, approval, reports: reportsPane, filters, raid: admin ? raid : '', site: admin ? site : '', users, log, counts: { approval: items.length, reports: reports.length + chatReports.length } };
+  }
+
+  function shell(d, role, extra) {
+    const admin = ADMIN.includes(role);
+    const p = panes(d, role, extra);
+    const tabs = tabsFor(admin);
+    const who = LZ.modPreview() ? 'preview as ' + role : ((LZ.user && (LZ.user.nickname || LZ.user.username)) || 'staff') + ' · ' + role;
+    return html`<div class="lz-adm-wrap">
+      <h2>${ic('shield')}Dashboard <span class="lz-adm-who">${who}</span></h2>
+      ${LZ.modPreview() ? html`<div class="lz-adm-preview">${ic('exclamation')}<b>Preview.</b> Sample data. Nothing you do here is sent to larty.party. Turn it off in [ options ] → General.</div>` : ''}
+      <div class="lz-adm">
+        <nav class="lz-adm-nav">${tabs.map(t =>
+          t === '-'
+            ? html`<div class="gap"></div>`
+            : html`<a href="#" data-lz="modTab" data-tab="${t[0]}">${ic(t[2])}${t[1]}${p.counts[t[0]] ? html`<span class="bdg">${p.counts[t[0]]}</span>` : ''}</a>`
+        )}</nav>
+        <div class="lz-adm-main">${tabs.filter(t => t !== '-').map(t => html`<div class="lz-adm-pane" data-pane="${t[0]}" hidden>${p[t[0]]}</div>`)}</div>
+      </div>
     </div>`;
   }
+
+  // ---- tabs, filters, focus ----
+  const visibleCards = () => LZ.$$('.lz-adm-pane:not([hidden]) .lz-adm-card:not([hidden])');
+  const applyFocus = scroll => {
+    const cards = visibleCards();
+    LZ.$$('.lz-adm-card.focus').forEach(c => c.classList.remove('focus'));
+    if (!cards.length) return;
+    focusIdx = LZ.clamp(focusIdx, 0, cards.length - 1);
+    cards[focusIdx].classList.add('focus');
+    if (scroll) cards[focusIdx].scrollIntoView({ block: 'nearest' });
+  };
+  const applyKind = () => {
+    LZ.$$('.lz-adm-pane[data-pane="approval"] .lz-adm-card').forEach(c => (c.hidden = kind !== 'all' && c.getAttribute('data-group') !== kind));
+    LZ.$$('.lz-adm-chip[data-kind]').forEach(c => c.classList.toggle('on', c.getAttribute('data-kind') === kind));
+  };
+  function showTab(name, keepFocus) {
+    if (!document.querySelector('.lz-adm-pane[data-pane="' + name + '"]')) name = 'overview';
+    if (name !== tab || !keepFocus) focusIdx = keepFocus && name === tab ? focusIdx : 0;
+    tab = name;
+    LZ.$$('.lz-adm-pane').forEach(p => (p.hidden = p.getAttribute('data-pane') !== name));
+    LZ.$$('.lz-adm-nav a').forEach(a => a.classList.toggle('on', a.getAttribute('data-tab') === name));
+    if (onMod()) history.replaceState(history.state, '', '/mod' + (name === 'overview' ? '' : '?tab=' + name));
+    applyKind();
+    applyFocus(false);
+  }
+  LZ.on('modTab', el => {
+    showTab(el.getAttribute('data-tab'));
+    window.scrollTo(0, 0);
+  });
+  LZ.on('modKind', el => {
+    kind = el.getAttribute('data-kind');
+    focusIdx = 0;
+    applyKind();
+    applyFocus(false);
+  });
+  const wireFilters = app =>
+    app.querySelectorAll('input[data-filter]').forEach(inp =>
+      inp.addEventListener('input', () => {
+        const q = inp.value.trim().toLowerCase();
+        app.querySelectorAll('[data-rows="' + inp.getAttribute('data-filter') + '"] tr').forEach((tr, i) => {
+          if (i) tr.hidden = !!q && !tr.textContent.toLowerCase().includes(q);
+        });
+      })
+    );
+  document.addEventListener('keydown', e => {
+    if (!LZ.active || !onMod() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (document.querySelector('.lz-modal, #options_handler')) return;
+    if (/^[1-9]$/.test(e.key)) {
+      const link = LZ.$$('.lz-adm-nav a')[+e.key - 1];
+      if (link) link.click();
+      return;
+    }
+    const cards = visibleCards();
+    if (e.key === 'j' || e.key === 'k') {
+      e.preventDefault();
+      focusIdx += e.key === 'j' ? 1 : -1;
+      applyFocus(true);
+      return;
+    }
+    const b = cards[focusIdx] && cards[focusIdx].querySelector('[data-sc="' + e.key + '"]');
+    if (b) {
+      e.preventDefault();
+      b.click();
+    }
+  });
 
   LZ.views.mod = async (app, params, ctx) => {
     document.title = 'Moderation - LibertyParty';
     const role = LZ.modRole();
-    const head = html`<header><h1>Dashboard</h1><div class="subtitle">Moderation${role ? ' · ' + role : ''}</div></header>`;
     if (!role)
       return LZ.render(
         app,
-        html`${head}<div class="ban"><h2>Staff only</h2><p>You don't have access to this page.</p><p class="unimportant">To look around anyway, pick a role under [ options ] → General → Mod dashboard preview. It uses sample data and sends nothing.</p></div>`
+        html`<div class="lz-adm-wrap lz-adm-narrow"><h2>${ic('lock')}Dashboard</h2><div class="lz-adm-empty">${ic('stop')}Staff only. You don't have access to this page.</div>
+        <p class="lz-adm-m" style="text-align:center">To look around anyway, pick a role under [ options ] → General → Mod dashboard preview. It uses sample data and sends nothing.</p></div>`
       );
+    const want = params.query && params.query.get('tab');
+    if (want) tab = want;
+    const draw = (d, extra) => {
+      LZ.render(app, shell(d, role, extra));
+      wireFilters(app);
+      showTab(tab, true);
+    };
     if (LZ.modPreview()) {
       const s = getSample();
-      return LZ.render(app, html`${head}${dashboard(s, role, { settings: s.settings, banners: s.banners })}`);
+      return draw(s, { settings: s.settings, banners: s.banners });
     }
-    LZ.render(app, html`${head}<p class="center unimportant">Loading…</p>`);
+    if (!app.querySelector('.lz-adm-wrap')) LZ.render(app, html`<div class="lz-adm-wrap"><h2>${ic('shield')}Dashboard</h2><div class="lz-adm-empty">Loading…</div></div>`);
     const admin = ADMIN.includes(role);
     const [d, st, bn] = await Promise.all([LZ.api.modDashboard(), admin ? LZ.api.modSettings() : null, admin ? LZ.api.modBanners() : null]);
     if (!ctx.alive()) return;
-    if (!d.ok || !d.data) return LZ.render(app, html`${head}<p class="center err">Couldn't load the dashboard: ${d.error || 'no data'}</p>`);
-    LZ.render(app, html`${head}${dashboard(d.data, role, { settings: st && st.ok ? st.data : null, banners: bn && bn.ok && Array.isArray(bn.data) ? bn.data : [] })}`);
+    if (!d.ok || !d.data) return LZ.render(app, html`<div class="lz-adm-wrap"><h2>${ic('shield')}Dashboard</h2><div class="lz-adm-empty">${ic('stop')}Couldn't load the dashboard: ${d.error || 'no data'}</div></div>`);
+    draw(d.data, { settings: st && st.ok ? st.data : null, banners: bn && bn.ok && Array.isArray(bn.data) ? bn.data : [] });
   };
 })();
