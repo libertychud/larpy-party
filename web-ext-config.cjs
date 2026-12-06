@@ -12,6 +12,7 @@ module.exports = {
     '.prettierrc.json',
     '.prettierignore',
     '.gitignore',
-    '.gitattributes'
+    '.gitattributes',
+    '_metadata'
   ]
 };
