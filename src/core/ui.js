@@ -12,6 +12,18 @@
   LZ.onSubmit = (name, fn) => {
     LZ.submits[name] = fn;
   };
+  // A handler that throws would otherwise fail silently and the button would seem to do nothing.
+  const failed = e => {
+    console.error('[larpy.party]', e);
+    LZ.toast('Something went wrong: ' + ((e && e.message) || e), 'error');
+  };
+  const run = (fn, ...args) => {
+    try {
+      Promise.resolve(fn(...args)).catch(failed);
+    } catch (e) {
+      failed(e);
+    }
+  };
 
   LZ.toast = (msg, type = 'info') => {
     const box = document.getElementById('msg');
@@ -203,7 +215,7 @@
         const fn = LZ.actions[act.getAttribute('data-lz')];
         if (fn) {
           e.preventDefault();
-          fn(act, e);
+          run(fn, act, e);
           return;
         }
       }
@@ -275,7 +287,7 @@
       if (!f) return;
       e.preventDefault();
       const fn = LZ.submits[f.getAttribute('data-lz-submit')];
-      if (fn) fn(f, e);
+      if (fn) run(fn, f, e);
     });
     // mousemove too, not just mouseover: after a scroll has hidden the preview, nudging the mouse on the same link
     // brings it back without leaving the link first
