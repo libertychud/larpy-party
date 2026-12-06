@@ -289,6 +289,7 @@
           if (ni && oi) oi.replaceWith(ni);
         }
       }
+      if (JSON.stringify(known.thread.poll || null) !== JSON.stringify(fresh.thread.poll || null)) LZ.pollSwap(fresh.thread);
       const added = (fresh.replies || []).filter(p => !old.has(p.id));
       if (added.length)
         LZ.insertHtml(

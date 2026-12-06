@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.10
+
+- Polls got a proper look: a box under the first post with one row per option. Click an option to vote; after voting, bars show how the votes are split and your pick is marked. **[show results]** lets you peek before voting.
+- If you started a thread, you can now add a poll to it with **[Add a poll]** under your post (2–6 options, like on the site).
+- Polls update on their own when the thread does, so new votes and newly added polls show up without reloading.
+
 ## 0.5.9
 
 - 0.5.8 was never released: it was an internal build, too powerful for the public. Everything below is new since 0.5.7.

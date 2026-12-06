@@ -114,6 +114,7 @@
     reply: fields => postWithPow('/api/board/reply', fields, anonPurpose()),
     react: (post_id, emoji) => postWithPow('/api/posts/react', { post_id, emoji }, 'reaction'),
     vote: (poll_id, option_id) => post('/api/board/poll/vote', { poll_id, option_id }),
+    pollCreate: (thread_id, question, options) => post('/api/board/poll/create', { thread_id, question, options: JSON.stringify(options) }),
     report: (post_id, reason) => post('/api/posts/report', { post_id, reason }),
     selfDelete: pid => post('/api/posts/self-delete', { pid }),
     // account (only your own): name, bio, avatar (a new avatar waits for moderator approval)

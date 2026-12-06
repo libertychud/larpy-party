@@ -140,21 +140,45 @@
     const intro = html`<p class="intro">${opts.preview ? '' : html`<input type="checkbox" class="delete" id="delete_${p.id}" value="${p.id}" data-kind="${kind}">${kind === 'post' ? html`<a href="#" class="post-btn" title="Post menu" data-lz="pmenu" data-id="${p.id}" data-t="${T}" data-you="${p.is_you ? 1 : ''}">▶</a>` : ''}`}<label for="delete_${p.id}">${p.title ? html`<span class="subject">${p.title}</span> ` : ''}${nameBits(p, opts.opThread || (opts.op ? p : null))} ${LZ.vtime(p.created_at)}</label>&nbsp;<a class="post_no" href="/thread/${T}#p${p.id}" data-lz="hl" data-id="${p.id}" title="Go to this post in its thread">№</a><a class="post_no" href="#" data-lz="cite" data-id="${p.id}" data-t="${T}" title="Reply to this post">${p.id}</a>${p.is_pinned ? html`<span class="lz-icon" title="Sticky">📌︎</span>` : ''}${p.is_locked ? html`<span class="lz-icon" title="Locked">🔒︎</span>` : ''}${op && opts.onIndex ? html` <a href="/thread/${T}">[Reply]</a>` : ''}${p.backlinks && p.backlinks.length && !opts.preview ? p.backlinks.map(b => html`<span class="mentioned unimportant"><a class="lz-quote" data-quote="${b}" href="#p${b}">&gt;&gt;${b}</a></span>`) : ''}</p>`;
     const body = html`<div class="body">${LZ.raw(vichanClasses(LZ.toHtml(bodyHtml)))}${p.is_banned || p.author_banned ? html`<br><br><span class="public_ban">(USER WAS BANNED FOR THIS POST)</span>` : ''}</div>`;
     const pending = p.is_approved === 0 && (p.image_path || (p.images && p.images.length || p.video_path));
-    const extra = html`${pending ? html`<div class="lz-pending">${LZ.pendingMedia()}</div>` : ''}${op && opts.thread && opts.thread.poll ? LZ.pollHTML(opts.thread.poll) : ''}${p.under_review ? html`<div class="unimportant">[awaiting review]</div>` : ''}${opts.preview ? '' : reactionsHTML(kind, p.id, (opts.reactions || {})[p.id] || p.reactions)}`;
+    const extra = html`${pending ? html`<div class="lz-pending">${LZ.pendingMedia()}</div>` : ''}${op && opts.thread ? LZ.pollHTML(opts.thread) : ''}${p.under_review ? html`<div class="unimportant">[awaiting review]</div>` : ''}${opts.preview ? '' : reactionsHTML(kind, p.id, (opts.reactions || {})[p.id] || p.reactions)}`;
     if (op) return html`${filesHTML(files)}<div class="post op" id="p${p.id}">${intro}${body}${extra}${opts.omitted || ''}</div>`;
     return html`<div class="post reply${opts.preview ? ' post-hover' : ''}" id="${opts.preview ? '' : 'p' + p.id}">${intro}${filesHTML(files)}<div class="body"${files.length > 1 ? LZ.raw(' style="clear:both"') : ''}>${LZ.raw(vichanClasses(LZ.toHtml(bodyHtml)))}</div>${extra}</div>${opts.preview ? '' : LZ.raw('<br>')}`;
   };
 
-  LZ.pollHTML = poll => {
-    if (!poll || !poll.options) return '';
+  // Poll under the OP (thread pages and threads loaded on board pages). Always a slot with data-poll-t, so a poll
+  // can be swapped in after a vote, an update or when the thread's poster adds one.
+  const pollOwner = t => !!(LZ.user && t && ((t.user_id != null && t.user_id === LZ.user.id) || t.is_you));
+  LZ.pollHTML = t => {
+    const poll = t && t.poll;
+    if (!poll || !Array.isArray(poll.options))
+      return html`<div class="lz-poll-slot" data-poll-t="${t ? t.id : ''}">${
+        t && t.poll === null && pollOwner(t) ? html`<a href="#" class="lz-poll-add" data-lz="pollAdd" data-id="${t.id}">[Add a poll]</a>` : ''
+      }</div>`;
     const total = poll.total_votes || 0,
-      voted = poll.your_vote != null;
-    return html`<div class="lz-poll"><b>Poll:</b> ${poll.question || ''} <span class="unimportant">(${total} vote${total === 1 ? '' : 's'})</span>
-      ${poll.options.map(o => {
-        const pct = total ? Math.round((o.votes / total) * 100) : 0;
-        return html`<div class="lz-popt">${voted ? html`<span class="lz-pbar" style="width:${pct}%"></span>${poll.your_vote === o.id ? '✓ ' : ''}${o.text} <span class="unimportant">— ${pct}% (${o.votes})</span>` : html`[<a href="#" data-lz="vote" data-poll="${poll.id}" data-opt="${o.id}">vote</a>] ${o.text}`}</div>`;
-      })}</div>`;
+      voted = poll.your_vote != null,
+      top = Math.max(0, ...poll.options.map(o => o.votes || 0));
+    const rows = poll.options.map(o => {
+      const pct = total ? Math.round(((o.votes || 0) / total) * 100) : 0,
+        mine = poll.your_vote === o.id,
+        cls = 'lz-popt' + (mine ? ' mine' : '') + (total && o.votes === top ? ' top' : '');
+      const inner = html`<span class="lz-pbar" style="width:${pct}%"></span><span class="lz-ptext">${mine ? '✓ ' : ''}${o.text}</span><span class="lz-pnum">${pct}% · ${o.votes || 0}</span>`;
+      return voted
+        ? html`<div class="${cls}">${inner}</div>`
+        : html`<a href="#" class="${cls}" data-lz="vote" data-poll="${poll.id}" data-opt="${o.id}" title="Vote for this">${inner}</a>`;
+    });
+    return html`<div class="lz-poll-slot" data-poll-t="${t.id}"><div class="lz-poll${voted ? ' res' : ''}">
+      <div class="lz-phead"><span class="lz-pq"><span class="lz-plabel">Poll</span>${poll.question ? html` ${poll.question}` : ''}</span><span class="lz-pcount">${total} vote${total === 1 ? '' : 's'}</span></div>
+      ${rows}
+      <div class="lz-pfoot">${voted ? 'You voted.' : html`Click an option to vote. One vote per user. <a href="#" data-lz="pollResults">[show results]</a>`}</div>
+    </div></div>`;
   };
+  // put a thread's current poll in its slot(s) on the page
+  LZ.pollSwap = t => LZ.$$('.lz-poll-slot[data-poll-t="' + t.id + '"]').forEach(el => LZ.replaceHtml(el, LZ.pollHTML(t)));
+  const pollReload = async T => {
+    const data = await LZ.getThread(+T, -1);
+    if (data && data.thread) LZ.pollSwap(data.thread);
+  };
+  const slotOf = el => el.closest('.lz-poll-slot');
 
   // A whole thread. limit = how many of the last replies to show (null = all).
   LZ.threadHTML = (data, { limit = null, onIndex = false } = {}) => {
@@ -342,7 +366,46 @@
     );
   });
   LZ.on('vote', async el => {
-    if (LZ.result(await LZ.api.vote(el.getAttribute('data-poll'), el.getAttribute('data-opt')), 'Vote counted.')) LZ.refresh();
+    if (!LZ.user) return LZ.toast('Log in to vote.', 'error');
+    const slot = slotOf(el);
+    if (LZ.result(await LZ.api.vote(el.getAttribute('data-poll'), el.getAttribute('data-opt')), 'Vote counted.'))
+      slot ? pollReload(slot.getAttribute('data-poll-t')) : LZ.refresh();
+  });
+  LZ.on('pollResults', el => {
+    const box = el.closest('.lz-poll');
+    el.textContent = box.classList.toggle('res') ? '[hide results]' : '[show results]';
+  });
+  // the thread's poster can add one poll: a question (optional) and 2–6 options, like the site
+  const pollOptInput = n => html`<input type="text" name="opt" maxlength="120" placeholder="Option ${n}">`;
+  LZ.on('pollAdd', el =>
+    LZ.panel(
+      'poll',
+      'Add a poll',
+      html`<form data-lz-submit="pollAdd" data-id="${el.getAttribute('data-id')}" class="lz-poll-form">
+        <p><input type="text" name="question" maxlength="200" placeholder="Question (optional)"></p>
+        <div class="lz-poll-opts">${pollOptInput(1)}${pollOptInput(2)}</div>
+        <p><a href="#" data-lz="pollAddOpt">[+ option]</a></p>
+        <p><input type="submit" value="Create poll"></p>
+        <p class="unimportant">2–6 options. One vote per user. A poll can't be edited once it's made.</p>
+      </form>`
+    )
+  );
+  LZ.on('pollAddOpt', el => {
+    const box = el.closest('form').querySelector('.lz-poll-opts'),
+      n = box.querySelectorAll('input').length;
+    if (n >= 6) return LZ.toast('A poll can have at most 6 options.', 'error');
+    LZ.insertHtml(box, 'beforeend', pollOptInput(n + 1));
+    box.lastElementChild.focus();
+  });
+  LZ.onSubmit('pollAdd', async f => {
+    const T = f.getAttribute('data-id'),
+      q = f.elements.namedItem('question'),
+      options = [...f.querySelectorAll('input[name="opt"]')].map(i => i.value.trim()).filter(Boolean);
+    if (options.length < 2) return LZ.toast('Add at least two options.', 'error');
+    const r = await LZ.api.pollCreate(T, q ? q.value.trim() : '', options);
+    if (!LZ.result(r, 'Poll added.')) return;
+    LZ.closePanels();
+    pollReload(T);
   });
 
   // ---------- Delete / report (vichan's report_delete.html, uses the ticked boxes) ----------

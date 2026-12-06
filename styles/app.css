@@ -226,26 +226,109 @@ html[data-lz] div.boardlist.bottom {
   margin: 0 1px;
   text-decoration: none;
 }
-#lz-root .lz-poll {
+/* polls: a box in the reply colour under the OP; bars fill in once you've voted (or show results) */
+#lz-root .lz-poll-slot {
   clear: both;
-  margin: 6px 0;
-  padding: 4px 6px;
+}
+#lz-root .lz-poll {
+  margin: 8px 0 4px;
+  padding: 6px 8px;
+  max-width: 460px;
   border: 1px solid var(--bd);
-  max-width: 500px;
+  background: var(--post);
+  color: var(--text);
   font-size: 12px;
+}
+#lz-root .lz-phead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+#lz-root .lz-pq {
+  font-weight: bold;
+  color: var(--title);
+}
+#lz-root .lz-plabel {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 0 4px;
+  border: 1px solid var(--bd);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+#lz-root .lz-pcount,
+#lz-root .lz-pfoot {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+#lz-root .lz-pfoot {
+  margin-top: 5px;
+  white-space: normal;
 }
 #lz-root .lz-popt {
   position: relative;
-  padding: 1px 0;
   z-index: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 3px 0;
+  padding: 3px 7px;
+  overflow: hidden;
+  border: 1px solid var(--bd);
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+}
+#lz-root a.lz-popt:hover,
+#lz-root a.lz-popt:focus-visible {
+  border-color: var(--link);
+  color: var(--text);
+}
+#lz-root .lz-popt.mine {
+  border-color: var(--link);
+  font-weight: bold;
 }
 #lz-root .lz-pbar {
   position: absolute;
-  left: 0;
   top: 0;
   bottom: 0;
-  background: var(--post);
+  left: 0;
   z-index: -1;
+  background: color-mix(in srgb, var(--link) 22%, transparent);
+  transition: width 0.3s;
+}
+#lz-root .lz-popt.top .lz-pbar {
+  background: color-mix(in srgb, var(--link) 34%, transparent);
+}
+#lz-root .lz-ptext {
+  overflow-wrap: anywhere;
+}
+#lz-root .lz-pnum {
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+#lz-root .lz-poll:not(.res) .lz-pbar,
+#lz-root .lz-poll:not(.res) .lz-pnum {
+  visibility: hidden;
+}
+#lz-root .lz-poll-add {
+  display: inline-block;
+  margin: 6px 0 2px;
+  font-size: 12px;
+}
+#lz-root .lz-poll-form input[type='text'] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 3px 0;
 }
 #lz-root .lz-tags {
   max-width: 320px;
