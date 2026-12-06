@@ -2,6 +2,7 @@
 
 ## 0.5.8
 
+- The "No." link on posts is now **№** and opens the post in its thread.
 - Pages are now built the way Mozilla recommends for add-ons, ready for signing on addons.mozilla.org. Nothing looks different.
 - Now needs Firefox 140 or newer (Firefox for Android 142).
 
