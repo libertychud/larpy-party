@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "larpy.party",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Your own imageboard-style frontend for LibertyParty (larty.party).",
   "icons": {
     "48": "icons/icon-48.png",
