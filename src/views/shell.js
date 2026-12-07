@@ -47,9 +47,15 @@
     }
     return out;
   };
+  // Links that can be renamed by double-clicking them in [options] → Nav. [account] and [logout] change with who's
+  // logged in, so they keep their own text.
+  const renamable = id => id !== 'account' && id !== 'logout';
+  const defaultLabel = id => (id.startsWith('b:') ? id.slice(2) : id);
+  const customLabel = id => (renamable(id) && LZ.settings.navLabels[id]) || '';
+  const navText = id => customLabel(id) || defaultLabel(id);
   const navLabel = id => {
     const u = LZ.user;
-    if (id.startsWith('b:')) return id.slice(2);
+    if (renamable(id)) return navText(id);
     if (id === 'account') return u ? u.nickname || u.username : 'login';
     if (id === 'logout') return u ? 'logout' : 'register';
     return id;
@@ -65,33 +71,33 @@
     const item = id => {
       if (id.startsWith('b:')) {
         const t = LZ.tagOf(id.slice(2));
-        return t && a(LZ.boardHref(t), LZ.slug(t), cur && LZ.slug(cur) === LZ.slug(t), t);
+        return t && a(LZ.boardHref(t), navText(id), cur && LZ.slug(cur) === LZ.slug(t), t);
       }
       switch (id) {
         case 'home':
-          return a('/', 'home', view === 'home');
+          return a('/', navText(id), view === 'home');
         case 'overboard':
-          return a('/board', 'overboard', cur === 'all', 'All boards');
+          return a('/board', navText(id), cur === 'all', 'All boards');
         case 'rooms':
-          return a('/chat', 'rooms', view === 'rooms', 'Chatrooms');
+          return a('/chat', navText(id), view === 'rooms', 'Chatrooms');
         case 'articles':
-          return a('/articles', 'articles', view === 'articles' || view === 'article');
+          return a('/articles', navText(id), view === 'articles' || view === 'article');
         case 'search':
-          return a('/?lz=search', 'search', view === 'search');
+          return a('/?lz=search', navText(id), view === 'search');
         case 'account':
           return u
             ? a('/u/' + encodeURIComponent(u.nickname || u.username || ''), u.nickname || u.username)
             : html`<a href="#" data-lz="login">login</a>`;
         case 'notifications':
-          return u && html`<a href="#" data-lz="notifs" class="${n ? 'lz-unread' : ''}">notifications${n ? ' (' + n + ')' : ''}</a>`;
+          return u && html`<a href="#" data-lz="notifs" class="${n ? 'lz-unread' : ''}">${navText(id)}${n ? ' (' + n + ')' : ''}</a>`;
         case 'saved':
-          return u && a('/bookmarks', 'saved', view === 'bookmarks');
+          return u && a('/bookmarks', navText(id), view === 'bookmarks');
         case 'mod':
-          return LZ.modRole() && a('/mod', 'mod', view === 'mod', 'Moderation dashboard');
+          return LZ.modRole() && a('/mod', navText(id), view === 'mod', 'Moderation dashboard');
         case 'logout':
           return u ? html`<a href="#" data-lz="logout">logout</a>` : html`<a href="#" data-lz="register">register</a>`;
         case 'options':
-          return html`<a href="#" data-lz="settings">options</a>`;
+          return html`<a href="#" data-lz="settings">${navText(id)}</a>`;
       }
     };
     // a short group never breaks across lines; a long one (the boards) may
@@ -109,7 +115,7 @@
   };
   LZ.rerenderNav = () => LZ.renderNav(...lastNav);
   LZ.onSettings(key => {
-    if (key === 'navLayout') LZ.rerenderNav();
+    if (key === 'navLayout' || key === 'navLabels') LZ.rerenderNav();
   });
 
   // ---------- [Options]: vichan's options dialog ----------
@@ -136,14 +142,17 @@
       <p>Max thread height on board pages: <input type="number" min="0" max="20000" step="100" data-set="threadMaxHeight" value="${s.threadMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>`;
     if (id === 'nav') {
       const L = LZ.navLayout();
-      const chip = id => html`<span class="lz-chip" draggable="true" data-nav="${id}">${navLabel(id)}</span>`;
+      const chip = id =>
+        html`<span class="lz-chip${customLabel(id) ? ' lz-renamed' : ''}" draggable="true" data-nav="${id}" title="${
+          renamable(id) ? (customLabel(id) ? 'Renamed from "' + defaultLabel(id) + '". ' : '') + 'Double-click to rename' : ''
+        }">${navLabel(id)}</span>`;
       const zone = (z, label) =>
         html`<div class="lz-nz"><b>${label}</b><div>${L[z].map(
           (g, i) =>
             html`<span class="lz-ng" data-zone="${z}" data-g="${i}"><span class="lz-gh" draggable="true" title="Drag to move the whole group">[</span>${g.map(chip)}<span class="lz-gh" draggable="true" title="Drag to move the whole group">]</span></span>`
         )}<span class="lz-ng lz-new" data-zone="${z}" data-g="new">+ new group</span></div></div>`;
       return html`<h2>Navigation bar</h2>
-      <p class="unimportant">Drag links between groups, or into Hidden. Drag a group by its [ ] to move all of it.</p>
+      <p class="unimportant">Drag links between groups, or into Hidden. Drag a group by its [ ] to move all of it. Double-click a link to rename it (clear the name to go back to the default).</p>
       ${zone('left', 'Left')}${zone('right', 'Right')}
       <div class="lz-nz"><b>Hidden</b><div><span class="lz-ng lz-hid" data-zone="hidden">${L.hidden.length ? L.hidden.map(chip) : html`<i class="unimportant">drop links here to hide them</i>`}</span></div></div>
       <p><input type="button" value="Reset to default" data-lz="navReset"></p>`;
@@ -173,6 +182,43 @@
   }
   // Drag and drop for the Nav tab. A drop rebuilds the layout and saves it; the nav bar redraws from the setting.
   function navDragAndDrop(box) {
+    // Double-click a link to rename it: Enter or clicking away saves, Escape cancels, an empty name means the default.
+    box.addEventListener('dblclick', e => {
+      const c = e.target.closest && e.target.closest('.lz-chip');
+      if (!c || !renamable(c.dataset.nav) || c.querySelector('input')) return;
+      const id = c.dataset.nav;
+      c.draggable = false;
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'lz-rename';
+      inp.maxLength = LZ.NAV_LABEL_MAX;
+      inp.value = navText(id);
+      inp.placeholder = defaultLabel(id);
+      inp.size = Math.max(4, inp.value.length + 1);
+      c.replaceChildren(inp);
+      inp.focus();
+      inp.select();
+      let done = false;
+      const finish = save => {
+        if (done) return;
+        done = true;
+        if (save) {
+          const v = inp.value.trim(),
+            labels = { ...LZ.settings.navLabels };
+          if (v && v !== defaultLabel(id)) labels[id] = v;
+          else delete labels[id];
+          LZ.setSetting('navLabels', labels);
+        }
+        drawOptions();
+      };
+      inp.addEventListener('input', () => (inp.size = Math.max(4, inp.value.length + 1)));
+      inp.addEventListener('keydown', ev => {
+        ev.stopPropagation(); // keep Escape from closing the whole options box
+        if (ev.key === 'Enter') finish(true);
+        else if (ev.key === 'Escape') finish(false);
+      });
+      inp.addEventListener('blur', () => finish(true));
+    });
     let drag = null; // { id } for a link, { zone, g } for a whole group
     const groupAt = e => e.target.closest && e.target.closest('.lz-ng');
     const clearMarks = () => box.querySelectorAll('.lz-over, .lz-dragging').forEach(x => x.classList.remove('lz-over', 'lz-dragging'));
@@ -233,6 +279,7 @@
   }
   LZ.on('navReset', () => {
     LZ.setSetting('navLayout', null);
+    LZ.setSetting('navLabels', {});
     drawOptions();
   });
   LZ.on('optTab', el => {

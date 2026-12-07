@@ -3,6 +3,7 @@
 (() => {
   const LZ = self.LZ;
   LZ.THEMES = LZ.VICHAN_THEMES || [['', 'Yotsuba B']];
+  LZ.NAV_LABEL_MAX = 30;
   LZ.DEFAULTS = {
     theme: '',
     timeFormat: 'date', // 'date' (vichan's 12/06/26 (Sun) 16:20:01) or 'relative' (5 minutes ago)
@@ -13,7 +14,8 @@
     postMaxHeight: 400,
     threadMaxHeight: 1200,
     customCss: '',
-    navLayout: null // see LZ.navLayout in shell.js
+    navLayout: null, // see LZ.navLayout in shell.js
+    navLabels: {} // nav link id -> the user's own label for it, set in [options] → Nav
   };
 
   LZ.normalize = v => {
@@ -21,6 +23,10 @@
     for (const k of Object.keys(out)) if (v && typeof v[k] === typeof out[k]) out[k] = v[k];
     if (!LZ.THEMES.some(t => t[0] === out.theme)) out.theme = '';
     if (!['date', 'relative'].includes(out.timeFormat)) out.timeFormat = 'date';
+    const labels = {};
+    if (out.navLabels && !Array.isArray(out.navLabels))
+      for (const [k, l] of Object.entries(out.navLabels)) if (typeof l === 'string' && l.trim()) labels[k] = l.trim().slice(0, LZ.NAV_LABEL_MAX);
+    out.navLabels = labels;
     return out;
   };
   LZ.settings = { ...LZ.DEFAULTS };

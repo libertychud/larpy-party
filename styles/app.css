@@ -545,6 +545,18 @@ html[data-lz] #options_div .lz-chip {
   border: 1px solid var(--bd);
   user-select: none;
 }
+html[data-lz] #options_div .lz-chip.lz-renamed {
+  font-style: italic;
+}
+html[data-lz] #options_div .lz-chip input.lz-rename {
+  font: inherit;
+  font-style: normal;
+  padding: 0 2px;
+  margin: 0;
+  width: auto;
+  cursor: text;
+  user-select: text;
+}
 html[data-lz] #options_div .lz-hid .lz-chip {
   color: var(--muted);
   text-decoration: line-through;
