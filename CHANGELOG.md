@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.11
+
+- New icon, now with laser eyes. In Firefox it's a vector, so it stays sharp at every size.
+
 ## 0.5.10
 
 - Polls got a proper look: a box under the first post with one row per option. Click an option to vote; after voting, bars show how the votes are split and your pick is marked. **[show results]** lets you peek before voting.
