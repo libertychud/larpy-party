@@ -16,11 +16,24 @@
 
   // ---------- Nav bar: groups of links on the left and right, laid out in [options] → Nav ----------
   const boardId = t => 'b:' + LZ.slug(t);
-  const FIXED = ['home', 'overboard', 'rooms', 'articles', 'search', 'account', 'notifications', 'saved', 'mod', 'logout', 'options'];
+  const FIXED = [
+    'home',
+    'overboard',
+    'catalog',
+    'rooms',
+    'articles',
+    'search',
+    'account',
+    'notifications',
+    'saved',
+    'mod',
+    'logout',
+    'options'
+  ];
   const defaultNav = () => ({
     left: [['home', 'overboard'], LZ.BOARD_TAGS.map(boardId), ['rooms', 'articles']],
     right: [['search'], ['account', 'notifications', 'saved', 'mod', 'logout'], ['options']],
-    hidden: []
+    hidden: ['catalog']
   });
   // The saved layout, cleaned up: unknown or repeated ids dropped, links it doesn't mention yet added
   // (a new board joins the board group, anything else starts hidden).
@@ -65,6 +78,7 @@
   LZ.renderNav = (view, params = {}) => {
     lastNav = [view, params];
     const cur = view === 'board' || view === 'thread' ? params.tag || params.threadTag || (view === 'board' ? 'all' : null) : null;
+    const onCatalog = view === 'board' && !!(params.catalog || (params.query && params.query.has('catalog')));
     const a = (href, label, on, title) => html`<a href="${href}" class="${on ? 'cur' : ''}" title="${title || ''}">${label}</a>`;
     const u = LZ.user,
       n = LZ.notif.unread || 0;
@@ -78,6 +92,10 @@
           return a('/', navText(id), view === 'home');
         case 'overboard':
           return a('/board', navText(id), cur === 'all', 'All boards');
+        case 'catalog': {
+          const t = cur && cur !== 'all' ? cur : null;
+          return a(LZ.catalogHref(t), navText(id), onCatalog, 'Catalog of /' + (t ? LZ.slug(t) : 'all') + '/');
+        }
         case 'rooms':
           return a('/chat', navText(id), view === 'rooms', 'Chatrooms');
         case 'articles':

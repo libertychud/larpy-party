@@ -132,6 +132,7 @@
   LZ.slug = tag => String(tag || 'all').toLowerCase();
   LZ.tagOf = slug => LZ.BOARD_TAGS.find(t => t.toLowerCase() === String(slug || '').toLowerCase()) || null;
   LZ.boardHref = tag => (tag ? '/board/' + LZ.slug(tag) + '/' : '/board');
+  LZ.catalogHref = tag => (tag ? LZ.boardHref(tag) + '?catalog=1' : '/board/log');
   LZ.tagsOf = t =>
     Array.isArray(t.tags)
       ? t.tags

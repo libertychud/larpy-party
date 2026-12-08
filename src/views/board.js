@@ -7,7 +7,6 @@
   const boardUrl = tag => (tag ? '/' + LZ.slug(tag) + '/' : '/all/');
   const boardTitle = tag => (tag ? '/' + LZ.slug(tag) + '/ - ' + tag : '/all/ - Overboard');
   const SUBS = { null: 'Every board in one place.' };
-  const catalogHref = tag => (tag ? LZ.boardHref(tag) + '?catalog=1' : '/board/log');
   const pageHref = (tag, n) => (tag ? LZ.boardHref(tag) : '/board') + (n > 1 ? '?page=' + n : '');
   const isImg = p => p && !/\.(mp4|webm|mov)$/i.test(p);
 
@@ -94,7 +93,7 @@
     document.title = boardUrl(tag) + ' - ' + (tag || 'Overboard');
     LZ.render(
       app,
-      html`${header(boardTitle(tag), SUBS[tag] || '')}${LZ.formHTML({ tag })}<hr>
+      html`${header(boardTitle(tag), html`${SUBS[tag] ? html`${SUBS[tag]}<br>` : ''}<a href="${LZ.catalogHref(tag)}">Catalog</a>`)}${LZ.formHTML({ tag })}<hr>
       <div id="threads"><p class="unimportant" style="text-align:center">Loading…</p></div>
       ${LZ.modFieldsHTML()}<div class="clearfix"></div>
       <div class="pages" id="pages"></div>`
@@ -110,7 +109,7 @@
       document.getElementById('pages'),
       html`${page > 1 ? html`<form data-lz-submit="goPage" data-href="${pageHref(tag, page - 1)}"><input type="submit" value="Previous"></form>` : 'Previous'}
       ${Array.from({ length: pages }, (_, i) => i + 1).map(n => html` [<a ${LZ.raw(n === page ? 'class="selected"' : 'href="' + LZ.esc(pageHref(tag, n)) + '"')}>${n}</a>]`)}
-      ${page < pages ? html`<form data-lz-submit="goPage" data-href="${pageHref(tag, page + 1)}"><input type="submit" value="Next"></form>` : 'Next'} | <a href="${catalogHref(tag)}">Catalog</a>`
+      ${page < pages ? html`<form data-lz-submit="goPage" data-href="${pageHref(tag, page + 1)}"><input type="submit" value="Next"></form>` : 'Next'} | <a href="${LZ.catalogHref(tag)}">Catalog</a>`
     );
     if (items instanceof Error) return LZ.failed(list, { error: items.message });
     const mine = items.slice(start - off, start - off + PER);
@@ -241,7 +240,7 @@
       <div class="banner">Posting mode: Reply <a class="unimportant" href="${ret}">[Return]</a> <a class="unimportant" href="#" data-lz="bottom">[Go to bottom]</a></div>
       ${t.is_locked ? html`<p style="text-align:center"><b>Thread locked.</b> You may not reply at this time.</p>` : LZ.formHTML({ tag, thread: t.id })}<hr>
       <div id="tbox">${LZ.threadHTML(data)}</div>
-      <div id="thread-interactions"><span id="thread-links"><a id="thread-return" href="${ret}">[Return]</a> <a id="thread-top" href="#" data-lz="top">[Go to top]</a> <a id="thread-catalog" href="${catalogHref(tag)}">[Catalog]</a></span>
+      <div id="thread-interactions"><span id="thread-links"><a id="thread-return" href="${ret}">[Return]</a> <a id="thread-top" href="#" data-lz="top">[Go to top]</a> <a id="thread-catalog" href="${LZ.catalogHref(tag)}">[Catalog]</a></span>
         ${t.is_locked ? '' : html`<span id="thread-quick-reply"><a id="link-quick-reply" href="#" data-lz="qr" data-t="${t.id}">[Post a Reply]</a></span>`}
         <span id="updater"><a href="#" data-lz="update">[Update]</a> (<label><input type="checkbox" id="auto_update" checked> Auto</label>) <span id="update_secs" class="unimportant"></span></span>
         ${LZ.modFieldsHTML()}</div><div class="clearfix"></div>`
