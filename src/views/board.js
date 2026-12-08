@@ -3,7 +3,8 @@
   const LZ = self.LZ;
   const { html } = LZ;
   const PER = 10,
-    API_PAGE = 50; // vichan shows 10 threads a page; larty's API sends 50 at a time
+    API_PAGE = 50, // vichan shows 10 threads a page; larty's API sends 50 at a time
+    CAT_CAP = 200; // the catalog endpoint sends at most this many threads; the threads endpoint goes further back
   const boardUrl = tag => (tag ? '/' + LZ.slug(tag) + '/' : '/all/');
   const boardTitle = tag => (tag ? '/' + LZ.slug(tag) + '/ - ' + tag : '/all/ - Overboard');
   const SUBS = { null: 'Every board in one place.' };
@@ -42,6 +43,33 @@
     if (hit && Date.now() - hit.t < 60000) return hit.p;
     const p = LZ.api.catalog(tag).then(r => (r.ok && Array.isArray(r.data) ? r.data : []));
     catCache.set(tag || '', { t: Date.now(), p });
+    return p;
+  }
+  // How many threads a board really has. The catalog stops at CAT_CAP, so past that, find the last page of the
+  // threads endpoint: double until a page comes back short, then narrow it down (a handful of requests, cached).
+  const totalCache = new Map();
+  function threadTotal(tag, known) {
+    if (known < CAT_CAP) return Promise.resolve(known);
+    const hit = totalCache.get(tag || '');
+    if (hit && Date.now() - hit.t < 5 * 60000) return hit.p;
+    const len = i => apiPage(tag, i * API_PAGE).then(a => a.length);
+    const p = (async () => {
+      let full = Math.floor(known / API_PAGE) - 1, // the last chunk known to be full
+        empty = (full + 1) * 2,
+        n;
+      while ((n = await len(empty)) === API_PAGE) [full, empty] = [empty, empty * 2];
+      if (n) return empty * API_PAGE + n;
+      while (empty - full > 1) {
+        const mid = (full + empty) >> 1;
+        n = await len(mid);
+        if (n === API_PAGE) full = mid;
+        else if (!n) empty = mid;
+        else return mid * API_PAGE + n;
+      }
+      return (full + 1) * API_PAGE;
+    })();
+    totalCache.set(tag || '', { t: Date.now(), p });
+    p.catch(() => totalCache.delete(tag || ''));
     return p;
   }
 
@@ -104,13 +132,22 @@
     const [items, cat] = await Promise.all([apiPage(tag, off).catch(e => e), catalogOf(tag)]);
     if (!ctx.alive()) return;
     const list = document.getElementById('threads');
-    const pages = Math.max(1, Math.ceil(cat.length / PER));
-    LZ.render(
-      document.getElementById('pages'),
-      html`${page > 1 ? html`<form data-lz-submit="goPage" data-href="${pageHref(tag, page - 1)}"><input type="submit" value="Previous"></form>` : 'Previous'}
+    const drawPages = total => {
+      const pages = Math.max(1, page, Math.ceil(total / PER));
+      LZ.render(
+        document.getElementById('pages'),
+        html`${page > 1 ? html`<form data-lz-submit="goPage" data-href="${pageHref(tag, page - 1)}"><input type="submit" value="Previous"></form>` : 'Previous'}
       ${Array.from({ length: pages }, (_, i) => i + 1).map(n => html` [<a ${LZ.raw(n === page ? 'class="selected"' : 'href="' + LZ.esc(pageHref(tag, n)) + '"')}>${n}</a>]`)}
       ${page < pages ? html`<form data-lz-submit="goPage" data-href="${pageHref(tag, page + 1)}"><input type="submit" value="Next"></form>` : 'Next'} | <a href="${LZ.catalogHref(tag)}">Catalog</a>`
-    );
+      );
+    };
+    // pages from what the catalog knows right away; boards with more than it holds get the rest once counted
+    drawPages(cat.length);
+    if (cat.length >= CAT_CAP)
+      threadTotal(tag, cat.length).then(
+        n => ctx.alive() && n > cat.length && drawPages(n),
+        () => {}
+      );
     if (items instanceof Error) return LZ.failed(list, { error: items.message });
     const mine = items.slice(start - off, start - off + PER);
     if (!mine.length)
@@ -170,7 +207,8 @@
 
   // ---------- Catalog (vichan's catalog theme) ----------
   let catSort = 'bump',
-    catSize = 'small';
+    catSize = 'small',
+    catMedia = false;
   async function catalogView(app, tag, ctx) {
     document.title = boardUrl(tag) + ' - Catalog';
     LZ.render(
@@ -187,11 +225,27 @@
         ['small', 'Small'],
         ['large', 'Large']
       ].map(([v, l]) => html`<option value="${v}" ${v === catSize ? 'selected' : ''}>${l}</option>`)}</select>
-      <div class="theme-catalog"><div class="threads"><div id="Grid"><p class="unimportant" style="text-align:center">Loading…</p></div></div></div><hr>`
+      <label><input type="checkbox" id="media_only" ${catMedia ? 'checked' : ''}> Media only</label>
+      <div class="theme-catalog"><div class="threads"><div id="Grid"><p class="unimportant" style="text-align:center">Loading…</p></div></div></div>
+      <p id="cat_more" style="text-align:center"></p><hr>`
     );
-    const [cat, first] = await Promise.all([catalogOf(tag), apiPage(tag, 0).catch(() => [])]);
+    const [cat0, first] = await Promise.all([catalogOf(tag), apiPage(tag, 0).catch(() => [])]);
     if (!ctx.alive()) return;
+    const cat = [...cat0],
+      have = new Set(cat.map(x => x.id));
     const prev = new Map(first.map(t => [t.id, t]));
+    // The catalog stops at CAT_CAP threads; "Load more" fetches older ones from the threads endpoint, one API page at a time.
+    let next = cat.length,
+      more = cat.length >= CAT_CAP,
+      busy = false;
+    const drawMore = () => {
+      const shown = catMedia ? cat.filter(x => x.image_path).length : cat.length;
+      LZ.render(
+        document.getElementById('cat_more'),
+        html`<span class="unimportant">${shown} thread${shown === 1 ? '' : 's'}${more ? '' : ', that is all'}</span>
+        ${more ? html`<br><input type="button" id="cat_more_btn" value="${busy ? 'Loading…' : 'Load more'}" ${busy ? 'disabled' : ''}>` : ''}`
+      );
+    };
     const draw = () => {
       const by = {
         bump: x => -(LZ.date(x.last_bumped) || 0),
@@ -199,7 +253,7 @@
         reply: x => -(x.reply_count || 0),
         random: () => Math.random()
       }[catSort];
-      const list = [...cat].sort((a, b) => by(a) - by(b));
+      const list = cat.filter(x => !catMedia || x.image_path).sort((a, b) => by(a) - by(b));
       LZ.render(
         document.getElementById('Grid'),
         list.length
@@ -209,10 +263,35 @@
               return html`<div class="mix"><div class="thread grid-li grid-size-${catSize}"><a href="/thread/${x.id}">${x.image_path ? (isImg(x.image_path) ? html`<img src="${LZ.upload(x.image_path)}" class="thread-image" loading="lazy" title="${LZ.vdate(x.last_bumped)}">` : html`<video src="${LZ.upload(x.image_path)}" class="thread-image" preload="metadata" muted></video>`) : html`<span class="lz-noimg">No.${x.id}</span>`}</a>
           <div class="replies"><strong>R: ${x.reply_count || 0}${p && p.is_pinned ? ' (sticky)' : ''}</strong>${x.title ? html`<p class="intro"><span class="subject">${x.title}</span></p>` : html`<br>`}${body}</div></div></div>`;
             })
-          : html`<p>No threads.</p>`
+          : html`<p>${catMedia ? 'No threads with media.' : 'No threads.'}</p>`
       );
+      drawMore();
     };
     draw();
+    document.getElementById('cat_more').addEventListener('click', async e => {
+      if (e.target.id !== 'cat_more_btn' || busy) return;
+      busy = true;
+      drawMore();
+      const rows = await apiPage(tag, next).catch(() => null);
+      busy = false;
+      if (!ctx.alive()) return;
+      if (!rows) {
+        drawMore();
+        return LZ.toast('Could not load more threads.', 'error');
+      }
+      next += rows.length;
+      more = rows.length === API_PAGE;
+      for (const t of rows) {
+        prev.set(t.id, t);
+        // bumps can shift threads between pages, so the same one may come back twice
+        if (!have.has(t.id)) have.add(t.id), cat.push({ ...t, image_path: t.image_path || t.video_path || null });
+      }
+      draw();
+    });
+    document.getElementById('media_only').addEventListener('change', e => {
+      catMedia = e.target.checked;
+      draw();
+    });
     document.getElementById('sort_by').addEventListener('change', e => {
       catSort = e.target.value;
       draw();

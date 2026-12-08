@@ -661,6 +661,11 @@ html[data-lz] #options_div .lz-dragging {
   border-left: 2px solid var(--bd);
 }
 
+/* a small gap between catalog boxes */
+#lz-root .theme-catalog div.mix {
+  margin: 3px;
+}
+
 /* catalog videos */
 #lz-root .theme-catalog video.thread-image {
   max-height: 150px;
