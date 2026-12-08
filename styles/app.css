@@ -665,6 +665,13 @@ html[data-lz] #options_div .lz-dragging {
 #lz-root .theme-catalog div.mix {
   margin: 3px;
 }
+/* vichan's base hover is Yotsuba B's light blue whatever the theme. Use the theme's reply colour nudged towards its
+   text colour instead: lighter on dark themes, darker on light ones, and still visible on themes (Hoppe, Mises, …)
+   whose catalog boxes already are the reply colour. */
+#lz-root .theme-catalog div.thread:hover {
+  background: color-mix(in srgb, var(--post), var(--text) 10%);
+  border-color: color-mix(in srgb, var(--bd), var(--text) 35%);
+}
 
 /* catalog videos */
 #lz-root .theme-catalog video.thread-image {
