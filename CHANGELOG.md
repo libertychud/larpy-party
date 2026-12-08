@@ -5,6 +5,13 @@
 - Polls got a proper look: a box under the first post with one row per option. Click an option to vote; after voting, bars show how the votes are split and your pick is marked. **[show results]** lets you peek before voting.
 - If you started a thread, you can now add a poll to it with **[Add a poll]** under your post (2–6 options, like on the site).
 - Polls update on their own when the thread does, so new votes and newly added polls show up without reloading.
+- Every board has a **Catalog** link under its title. There's also a **catalog** link for the nav bar, hidden at first: drag it in from [options] → Nav.
+- Double-click a link in [options] → Nav to rename it.
+- Catalog: a **Media only** toggle, a small gap between the boxes, and **Load more** to go past the first 200 threads. Hovering a box now uses your theme's colours.
+- Board pages now go all the way back instead of stopping at page 20.
+- Mises theme: the red from the crest as a second accent (post links, the post menu arrow, the reply banner and the post button).
+- Fixed theme updates not showing until you switched to another theme and back.
+- Fixed post text getting squeezed into a thin column next to an image or video.
 
 ## 0.5.9
 
