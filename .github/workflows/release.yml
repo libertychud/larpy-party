@@ -52,7 +52,9 @@ jobs:
           mkdir "$RUNNER_TEMP/chrome"
           unzip -q "$RUNNER_TEMP/unsigned.xpi" -d "$RUNNER_TEMP/chrome"
           cd "$RUNNER_TEMP/chrome"
-          jq '.background = {service_worker: "background.js"} | del(.browser_specific_settings)' manifest.json > manifest.tmp
+          # Chrome doesn't take SVG icons: use the PNG sizes instead
+          PNG='{"16":"icons/icon-16.png","32":"icons/icon-32.png","48":"icons/icon-48.png","96":"icons/icon-96.png","128":"icons/icon-128.png"}'
+          jq --argjson png "$PNG" '.background = {service_worker: "background.js"} | del(.browser_specific_settings) | .icons = $png | .action.default_icon = $png' manifest.json > manifest.tmp
           mv manifest.tmp manifest.json
           zip -qr "$RUNNER_TEMP/dist/larpy-party-$VERSION-chrome.zip" .
 
