@@ -746,9 +746,11 @@ html[data-lz] #msg.error {
 }
 
 /* height limits ([Options]: max post / thread height) */
+/* clip, not hidden: overflow: hidden would make the body a box of its own that sits beside a floated image or video
+   instead of wrapping around it, squeezing the text into a sliver in narrow replies */
 #lz-root .post .body:not(.open) {
   max-height: var(--post-max, none);
-  overflow: hidden;
+  overflow: clip;
 }
 #lz-root .tw > .thread:not(.open) {
   max-height: var(--thread-max, none);
