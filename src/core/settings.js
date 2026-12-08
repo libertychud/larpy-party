@@ -35,7 +35,8 @@
   const persist = LZ.debounce(() => LZ.ext.storage.local.set({ lzSettings: LZ.settings }), 250);
 
   // The chosen theme's CSS is cached in storage so it can go in at document_start without a flash.
-  let themeCache = { id: '', css: '' };
+  let themeCache = { id: '', css: '' },
+    themeChecked = false; // compared with the extension's own file on this page load
   LZ.loadSettings = async () => {
     const { lzSettings, lzThemeCss } = await LZ.ext.storage.local.get(['lzSettings', 'lzThemeCss']);
     LZ.settings = LZ.normalize(lzSettings);
@@ -61,11 +62,15 @@
   }
   async function themeCss(id) {
     if (!id) return '';
-    if (themeCache.id === id) return themeCache.css;
+    if (themeCache.id === id && themeChecked) return themeCache.css;
     const r = await fetch(LZ.ext.runtime.getURL('vendor/vichan/themes/' + id + '.css'));
-    const css = r.ok ? await r.text() : '';
-    themeCache = { id, css };
-    LZ.ext.storage.local.set({ lzThemeCss: themeCache });
+    if (!r.ok) return themeCache.id === id ? themeCache.css : '';
+    const css = await r.text();
+    themeChecked = true;
+    if (themeCache.id !== id || themeCache.css !== css) {
+      themeCache = { id, css };
+      LZ.ext.storage.local.set({ lzThemeCss: themeCache });
+    }
     return css;
   }
   let applying = 0;
@@ -85,8 +90,13 @@
       LZ.deriveColors();
     };
     if (!document.getElementById('lz-base')) styleEl('lz-base').textContent = LZ.VICHAN_BASE || '';
-    if (sync) put(s.theme ? themeCache.css : '');
-    else put(await themeCss(s.theme).catch(() => ''));
+    if (sync) {
+      const cached = s.theme ? themeCache.css : '';
+      put(cached);
+      // The stored copy can be from an older version of the extension (a theme edited since): check it against the
+      // packaged file once per page load, and swap the new one in if it changed.
+      if (s.theme && !themeChecked) themeCss(s.theme).then(css => css && css !== cached && put(css), () => {});
+    } else put(await themeCss(s.theme).catch(() => ''));
   };
 
   // Colours for our own pieces (rooms, popups, quick reply) read off the theme itself, so they match any theme.
