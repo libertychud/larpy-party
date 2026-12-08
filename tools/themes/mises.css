@@ -1,4 +1,5 @@
-/* Mises (dark grey/blue, von Mises crest) - a larpy.party theme in vichan's stylesheet format (see tools/build-vichan.cjs) */
+/* Mises (dark grey/blue, von Mises crest) - a larpy.party theme in vichan's stylesheet format (see tools/build-vichan.cjs)
+   Blue is the main colour. The crest's red (#d91315, straight from mises_crest.png) is a sparing second accent. */
 body {
   background-color: #2a2d33;
   background-image: url('../assets/mises_crest.png');
@@ -70,6 +71,39 @@ div.post.reply div.body a:visited {
 .intro a.email span.name {
   color: #5aa0e6;
 }
+.intro span.capcode,
+p.intro a.capcode {
+  color: #d91315;
+}
+span.heading {
+  color: #d91315;
+}
+/* >>123 post links (in posts and the backlinks after a post's number) */
+a.lz-quote:link,
+a.lz-quote:visited,
+div.post.reply div.body a.lz-quote:link,
+div.post.reply div.body a.lz-quote:visited {
+  color: #d91315;
+}
+a.lz-quote:link:hover,
+a.lz-quote:visited:hover,
+div.post.reply div.body a.lz-quote:link:hover,
+div.post.reply div.body a.lz-quote:visited:hover {
+  color: #ff9a9b;
+}
+/* the ▶ post menu arrow */
+a.post-btn:link,
+a.post-btn:visited {
+  color: #d91315;
+}
+/* the post form's New Reply / New Topic button: a deeper red than the accent text */
+form[data-lz-submit='post'] input[type='submit'] {
+  background: #a50f12;
+  border-color: #c8161a;
+}
+form[data-lz-submit='post'] input[type='submit']:hover {
+  background: #c01216;
+}
 span.trip {
   color: #8b929c;
 }
@@ -111,7 +145,7 @@ form table tr th {
   color: #fff;
 }
 div.banner {
-  background: #1f4e8c;
+  background: #d91315;
   color: #fff;
 }
 div.banner a {
@@ -129,7 +163,7 @@ div.pages {
   border-radius: 3px;
 }
 div.pages a.selected {
-  color: #8cc2ff;
+  color: #d91315;
 }
 div.boardlist {
   color: #8b929c;
@@ -162,7 +196,7 @@ div.ban h2 {
   color: #8b929c;
 }
 .options_tab_icon.active {
-  color: #8cc2ff;
+  color: #d91315;
 }
 #quick-reply table {
   background: #33373e !important;
