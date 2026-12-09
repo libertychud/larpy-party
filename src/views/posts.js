@@ -70,8 +70,11 @@
     const v = box.querySelector('video');
     if (!v || box.classList.contains('open')) return;
     box.id = box.id || 'lzv' + ++vidN;
+    box._lzThumbH = box.offsetHeight;
     box.classList.add('open');
     box.title = '';
+    if (v.classList.contains('post-image')) LZ.fitMedia(v);
+    LZ.growClip(box);
     v.controls = true;
     v.loop = true;
     v.muted = false;
@@ -94,6 +97,7 @@
     } catch {}
     box.classList.remove('open');
     box.title = 'Click to play';
+    LZ.growClip(box);
     if (box.getBoundingClientRect().top < 0) box.scrollIntoView();
   });
 
@@ -192,11 +196,170 @@
     return html`<div class="thread" id="t${t.id}"><a href="#" data-lz="tg" class="lz-hide" title="Hide thread">[–]</a>${LZ.postHTML(t, { op: true, onIndex, thread: t, reactions: data.reactions, omitted })}${rs.slice(k).map(r => LZ.postHTML(r, { reactions: data.reactions, opThread: t }))}<br class="clear"></div>`;
   };
 
+  // ---------- Attachments: a list the files are added to, so they can come from several folders (Add files… again,
+  // drag them onto the form, or paste an image), be put in order (drag, or ◀ ▶) and be taken out one by one (×).
+  // The list lives on the form element (f._att); the file input only picks. ----------
+  const isMedia = x => /^(image|video)\//.test(x.type);
+  const attHTML = () =>
+    html`<input type="file" multiple accept="image/*,video/*" class="lz-att-in" hidden><input type="button" value="Add files…" data-lz="attPick"> <span class="unimportant lz-att-tip">or drag / paste them here</span><div class="lz-att"></div>`;
+  const attOf = f => (f._att = f._att || []);
+  // a small still for the list: drawn on a canvas, since the site's CSP only lets data: pictures in
+  async function attThumb(file) {
+    try {
+      const bm = await createImageBitmap(file),
+        s = Math.min(1, 96 / Math.max(bm.width, bm.height)),
+        c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bm.width * s));
+      c.height = Math.max(1, Math.round(bm.height * s));
+      c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+      bm.close();
+      return c.toDataURL('image/png');
+    } catch {
+      return '';
+    }
+  }
+  // images first, in the chosen order; the one video always goes last (the site shows it after the images)
+  const attSort = list => list.sort((a, b) => a.video - b.video);
+  function attRender(f) {
+    const box = f.querySelector('.lz-att');
+    if (!box) return;
+    const list = attOf(f),
+      imgs = list.filter(a => !a.video).length;
+    LZ.render(
+      box,
+      html`${list.map(
+        (a, i) =>
+          html`<span class="lz-att-i${a.video ? ' vid' : ''}" data-i="${i}" ${a.video ? '' : LZ.raw('draggable="true"')} title="${a.file.name}${a.video ? ' (videos always come after the images)' : imgs > 1 ? ' (drag to reorder)' : ''}">${
+            a.thumb ? html`<img src="${a.thumb}" alt="" draggable="false">` : html`<span class="lz-att-ph">${a.video ? '▶' : a.file.name.split('.').pop().slice(0, 5)}</span>`
+          }<span class="lz-att-b">${!a.video && imgs > 1 ? html`<a href="#" data-lz="attMove" data-d="-1" title="Move left">◀</a><a href="#" data-lz="attMove" data-d="1" title="Move right">▶</a>` : ''}<a href="#" data-lz="attDel" title="Remove">×</a></span></span>`
+      )}`
+    );
+    const tip = f.querySelector('.lz-att-tip');
+    if (tip) tip.textContent = list.length ? list.length + ' file' + (list.length > 1 ? 's' : '') + (imgs > 1 ? ', drag or ◀ ▶ to reorder' : '') : 'or drag / paste them here';
+  }
+  function attAdd(f, files) {
+    const list = attOf(f);
+    let skipped = 0,
+      vids = 0;
+    for (const file of files) {
+      if (!isMedia(file)) {
+        skipped++;
+        continue;
+      }
+      if (list.some(a => a.file.name === file.name && a.file.size === file.size && a.file.lastModified === file.lastModified)) continue;
+      const video = file.type.startsWith('video/');
+      if (video && list.some(a => a.video)) {
+        vids++;
+        continue;
+      }
+      const a = { file, video, thumb: '' };
+      list.push(a);
+      if (!video)
+        attThumb(file).then(t => {
+          a.thumb = t;
+          if (list.includes(a)) attRender(f);
+        });
+    }
+    attSort(list);
+    attRender(f);
+    if (vids) LZ.toast('Only one video per post.', 'error');
+    else if (skipped) LZ.toast('Only images and videos can be attached.', 'error');
+  }
+  LZ.attClear = f => {
+    f._att = [];
+    attRender(f);
+  };
+  const formOf = el => el && el.closest && el.closest('form[data-lz-submit="post"]');
+  LZ.on('attPick', el => formOf(el).querySelector('.lz-att-in').click());
+  LZ.on('attDel', el => {
+    const f = formOf(el);
+    attOf(f).splice(+el.closest('.lz-att-i').getAttribute('data-i'), 1);
+    attRender(f);
+  });
+  const attMoveTo = (f, from, to) => {
+    const list = attOf(f);
+    const imgs = list.filter(a => !a.video).length;
+    to = LZ.clamp(to, 0, imgs - 1);
+    if (from === to || list[from].video) return;
+    list.splice(to, 0, list.splice(from, 1)[0]);
+    attRender(f);
+  };
+  LZ.on('attMove', el => {
+    const i = +el.closest('.lz-att-i').getAttribute('data-i');
+    attMoveTo(formOf(el), i, i + +el.getAttribute('data-d'));
+  });
+  document.addEventListener('change', e => {
+    const input = e.target;
+    if (!LZ.active || !input.classList || !input.classList.contains('lz-att-in')) return;
+    attAdd(formOf(input), [...input.files]);
+    input.value = ''; // so the same file can be picked again after removing it
+  });
+  document.addEventListener('paste', e => {
+    const f = LZ.active && formOf(e.target),
+      files = f && e.clipboardData ? [...e.clipboardData.files].filter(isMedia) : [];
+    if (!files.length) return;
+    e.preventDefault();
+    attAdd(f, files);
+  });
+  // drag and drop: files from outside onto a post form, and the list's own items to reorder them
+  let dragI = null;
+  const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  const itemAt = e => (e.target && e.target.closest ? e.target.closest('.lz-att-i') : null);
+  document.addEventListener('dragstart', e => {
+    const it = LZ.active && itemAt(e);
+    if (!it) return;
+    dragI = { f: formOf(it), i: +it.getAttribute('data-i') };
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', '');
+    it.classList.add('drag');
+  });
+  document.addEventListener('dragend', () => {
+    dragI = null;
+    LZ.$$('.lz-att-i.drag, .lz-att-i.over').forEach(x => x.classList.remove('drag', 'over'));
+  });
+  document.addEventListener('dragover', e => {
+    if (!LZ.active) return;
+    const f = formOf(e.target);
+    if (dragI) {
+      const it = itemAt(e);
+      if (!it || formOf(it) !== dragI.f) return;
+      e.preventDefault();
+      LZ.$$('.lz-att-i.over').forEach(x => x !== it && x.classList.remove('over'));
+      it.classList.add('over');
+    } else if (f && hasFiles(e)) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      f.classList.add('lz-dropping');
+    }
+  });
+  document.addEventListener('dragleave', e => {
+    const f = formOf(e.target);
+    if (f && !f.contains(e.relatedTarget)) f.classList.remove('lz-dropping');
+  });
+  document.addEventListener('drop', e => {
+    if (!LZ.active) return;
+    const f = formOf(e.target);
+    if (dragI) {
+      const it = itemAt(e);
+      if (it && formOf(it) === dragI.f) {
+        e.preventDefault();
+        attMoveTo(dragI.f, dragI.i, +it.getAttribute('data-i'));
+      }
+    } else if (f && hasFiles(e)) {
+      e.preventDefault();
+      f.classList.remove('lz-dropping');
+      attAdd(f, [...e.dataTransfer.files]);
+    }
+  });
+
   // ---------- Post form (vichan's post_form.html) ----------
   LZ.formHTML = ({ tag = null, thread = null } = {}) => {
     const u = LZ.user,
       btn = html`<input type="submit" value="${thread ? 'New Reply' : 'New Topic'}" style="margin-left:2px">`;
-    return html`<form name="post" id="f" data-lz-submit="post" data-thread="${thread || ''}"><table>
+    // MobileGQD (phones, app.css): the form waits behind a button, and threads get a floating Reply that opens quick reply
+    return html`<div id="show-post-form" class="lz-showform" data-lz="showForm"><span class="lz-br">[</span><a href="#" data-lz="showForm">${thread ? 'Post a Reply' : 'Start a New Thread'}</a><span class="lz-br">]</span></div>${
+      thread ? html`<a href="#" class="lz-fab" data-lz="qr" data-t="${thread}">Reply</a>` : ''
+    }<form name="post" id="f" data-lz-submit="post" data-thread="${thread || ''}"><table>
       <tr><th>Name</th><td>${u ? html`<span class="name">${u.nickname || u.username}</span> <span class="unimportant">(logged in)</span>` : html`<input type="text" name="anon_name" size="25" maxlength="35" autocomplete="off" placeholder="Anonymous" value="${LZ.settings.name}">`}${thread ? btn : ''}</td></tr>
       ${
         thread
@@ -205,9 +368,17 @@
       <tr><th>Boards</th><td class="lz-tags">${LZ.BOARD_TAGS.map(t => html`<label><input type="checkbox" name="tag" value="${t}" ${t === tag ? 'checked' : ''}>${LZ.slug(t)}</label> `)}</td></tr>`
       }
       <tr><th>Comment</th><td><textarea name="content" id="body" rows="5" cols="35" maxlength="20000"></textarea> <a href="#" class="lz-fmt-q" data-lz="fmtHelp" title="Text formatting">[?]</a></td></tr>
-      <tr><th>File</th><td><input type="file" name="files" multiple accept="image/*,video/*"><a href="#" class="lz-file-clear" data-lz="fileClear" title="Remove file" hidden>×</a></td></tr>
+      <tr><th>File</th><td>${attHTML()}</td></tr>
     </table></form>`;
   };
+
+  LZ.on('showForm', a => {
+    const box = a.closest('.lz-showform');
+    box.classList.add('open');
+    const f = box.parentNode.querySelector('form[name=post]'),
+      first = f && (f.querySelector('input[name=title]') || f.querySelector('textarea'));
+    if (first) first.focus();
+  });
 
   // ---------- Quick reply (like vichan's quick-reply.js): click a post number ----------
   function qrBox(T) {
@@ -227,26 +398,31 @@
         <form data-lz-submit="post" data-thread="${T}" data-qr="1"><table>
           <tr><td>${u ? html`<span class="name">${u.nickname || u.username}</span>` : html`<input type="text" name="anon_name" placeholder="Name" maxlength="35" value="${LZ.settings.name}">`}</td></tr>
           <tr><td><textarea name="content" rows="6" placeholder="Comment"></textarea><a href="#" class="lz-fmt-q lz-fmt-qr" data-lz="fmtHelp" title="Text formatting">[?]</a></td></tr>
-          <tr><td><input type="file" name="files" multiple accept="image/*,video/*"><a href="#" class="lz-file-clear" data-lz="fileClear" title="Remove file" hidden>×</a> <input type="submit" value="New Reply"></td></tr>
+          <tr><td><input type="submit" value="New Reply" style="float:right">${attHTML()}</td></tr>
         </table></form>`);
       document.getElementById('lz-root').appendChild(qr);
       const h = qr.querySelector('.handle');
-      h.addEventListener('mousedown', e => {
-        if (e.target.closest('a')) return;
+      // pointer events, so it can be dragged with a finger as well as the mouse
+      h.addEventListener('pointerdown', e => {
+        if (e.target.closest('a') || e.button !== 0) return;
         const r = qr.getBoundingClientRect(),
           dx = e.clientX - r.left,
           dy = e.clientY - r.top;
         const mv = ev => {
+          if (ev.pointerId !== e.pointerId) return;
           qr.style.left = LZ.clamp(ev.clientX - dx, 0, innerWidth - 60) + 'px';
           qr.style.top = LZ.clamp(ev.clientY - dy, 0, innerHeight - 30) + 'px';
           qr.style.right = 'auto';
         };
-        const up = () => {
-          removeEventListener('mousemove', mv);
-          removeEventListener('mouseup', up);
+        const up = ev => {
+          if (ev.pointerId !== e.pointerId) return;
+          removeEventListener('pointermove', mv);
+          removeEventListener('pointerup', up);
+          removeEventListener('pointercancel', up);
         };
-        addEventListener('mousemove', mv);
-        addEventListener('mouseup', up);
+        addEventListener('pointermove', mv);
+        addEventListener('pointerup', up);
+        addEventListener('pointercancel', up);
         e.preventDefault();
       });
     }
@@ -282,7 +458,7 @@
     const thread = +f.getAttribute('data-thread');
     const field = name => f.elements.namedItem(name);
     const content = field('content').value,
-      files = [...field('files').files];
+      files = attOf(f).map(a => a.file);
     const fields = { content };
     const imgs = files.filter(x => x.type.startsWith('image/')),
       vid = files.find(x => x.type.startsWith('video/'));
@@ -317,6 +493,7 @@
     }
     if (!LZ.result(r, r.data && r.data.quarantined ? 'Posted. ' + LZ.PENDING_MEDIA + '.' : 'Posted.')) return;
     f.reset();
+    LZ.attClear(f);
     if (f.getAttribute('data-qr')) LZ.actions.qrClose();
     if (!thread && r.data && (r.data.id || r.data.thread_id)) return LZ.go('/thread/' + (r.data.id || r.data.thread_id));
     if (LZ.threadUpdate && document.getElementById('t' + thread)) await LZ.threadUpdate(true);
@@ -476,7 +653,16 @@
   document.addEventListener(
     'click',
     e => {
-      if (LZ.active && e.target.closest && !e.target.closest('.post-btn, .post-submenu')) closeMenu();
+      if (!LZ.active || !e.target.closest) return;
+      const sub = e.target.closest('.post-submenu');
+      if (sub && !e.target.closest('.post-item')) {
+        // touch screens have no hover: a tap on Copy » / React » / Mod » opens it, the next tap closes it
+        const open = !sub.classList.contains('open');
+        sub.parentElement.querySelectorAll(':scope > .post-submenu.open').forEach(x => x.classList.remove('open'));
+        sub.classList.toggle('open', open);
+        return;
+      }
+      if (!e.target.closest('.post-btn, .post-submenu')) closeMenu();
     },
     true
   );

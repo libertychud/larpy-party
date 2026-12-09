@@ -208,6 +208,52 @@
     d.textContent = [n ? fmtSize(n) : '', dim].filter(Boolean).join(', ') || '?';
   };
 
+  // Expanded images and videos fit the screen: no wider than the space from their left edge to the right edge of the
+  // window (or of the reply box they sit in), no taller than the window below the nav bar (the height cap is in CSS).
+  LZ.fitMedia = el => {
+    if (!el || !el.isConnected) return;
+    const r = el.getBoundingClientRect(),
+      cs = getComputedStyle(el),
+      px = v => parseFloat(v) || 0;
+    const reply = el.closest('.post.reply'),
+      rs = reply && reply.parentElement && getComputedStyle(reply);
+    let limit = document.documentElement.clientWidth - 8;
+    if (rs) limit = Math.min(limit, reply.parentElement.getBoundingClientRect().right - px(rs.marginRight));
+    const right = rs ? limit - px(rs.borderRightWidth) - px(rs.paddingRight) : limit;
+    const w = right - r.left - px(cs.paddingLeft) - px(cs.paddingRight) - px(cs.borderLeftWidth) - px(cs.borderRightWidth) - px(cs.marginRight);
+    const set = v => el.style.setProperty('--lz-fitw', Math.max(120, Math.floor(v)) + 'px');
+    set(w);
+    // the boxes around the picture (their margins, padding) can still push the reply past the edge: take off what sticks out
+    const over = (rs ? reply : el).getBoundingClientRect().right - limit;
+    if (over > 0.5) set(w - over);
+  };
+  // Expanded media in a height-limited thread (board pages): the limit grows with them, so a picture pushes the rest of
+  // the thread down instead of being cut off at the "Thread too long" line. _lzThumbH is the size before expanding.
+  LZ.growClip = el => {
+    const th = el && el.closest('.tw > .thread');
+    if (!th) return;
+    th.style.removeProperty('--lz-grow');
+    const base = parseFloat(getComputedStyle(th).maxHeight);
+    if (!base) return; // no limit, or the whole thread is shown
+    const top = th.getBoundingClientRect().top;
+    let grow = 0,
+      need = 0;
+    th.querySelectorAll('.post-image.lz-full, .lz-vid.open').forEach(m => {
+      grow += Math.max(0, m.offsetHeight - (m._lzThumbH || 0));
+      need = Math.max(need, m.getBoundingClientRect().bottom - top + 12); // and never cut through one
+    });
+    const g = Math.max(grow, need - base);
+    if (g > 0) th.style.setProperty('--lz-grow', Math.ceil(g) + 'px');
+  };
+  let fitT;
+  addEventListener('resize', () => {
+    clearTimeout(fitT);
+    fitT = setTimeout(() => {
+      LZ.$$('#lz-root .post-image.lz-full, #lz-root .lz-vid.open video.post-image').forEach(LZ.fitMedia);
+      LZ.$$('#lz-root .tw > .thread').forEach(th => LZ.growClip(th.querySelector('.post-image.lz-full, .lz-vid.open')));
+    }, 100);
+  });
+
   LZ.installUi = root => {
     // the × after a file input: shown once a file is picked, clears the pick
     const syncFileClear = input => {
@@ -261,8 +307,10 @@
       if (img && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
         e.preventDefault();
         const i = img.querySelector('img');
-        i.classList.toggle('lz-full');
-        if (!i.classList.contains('lz-full') && i.getBoundingClientRect().top < 0) i.scrollIntoView();
+        if (!i.classList.contains('lz-full')) i._lzThumbH = i.offsetHeight;
+        if (i.classList.toggle('lz-full')) LZ.fitMedia(i);
+        else if (i.getBoundingClientRect().top < 0) i.scrollIntoView();
+        LZ.growClip(i);
         return;
       }
       const vb = t.closest('.lz-vid:not(.open)');

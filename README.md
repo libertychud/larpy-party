@@ -5,8 +5,10 @@ Works in Firefox and Chrome. Unofficial, not affiliated with larty.party.
 
 <img width="500" alt="larpy-party" src="https://github.com/user-attachments/assets/00f48507-83eb-4072-9e1a-57dde4e38e39" />
 
-## On Getting it Signed
-(((Firefags))) has yet to sign my extension, and has been [PENDING APPROVAL] for 90 thrembillion years.
+## Signed by Mozilla
+
+After 90 thrembillion years of [PENDING APPROVAL], the Firefox build is now signed by Mozilla. It installs in regular
+Firefox like any other add-on: no `about:config` tweaks, no Developer Edition.
 
 ## Features
 
@@ -22,15 +24,8 @@ Download the latest build from [Releases](../../releases/latest). When a new ver
 
 ### Firefox
 
-Firefox only installs signed add-ons unless you turn that check off. The setting works in **Firefox Developer Edition,
-Nightly and ESR**; regular Firefox ignores it.
-
-1. Open `about:config`, search for `xpinstall.signatures.required` and set it to `false`.
-2. Download `larpy-party-<version>-firefox.xpi`.
-3. Open `about:addons`, click the gear icon → **Install Add-on From File…** and pick the `.xpi`.
-
-On regular Firefox you can still try it out: open `about:debugging#/runtime/this-firefox`, click
-**Load Temporary Add-on** and pick `manifest.json` from this repo. It's removed when Firefox restarts.
+Click `larpy-party-<version>-firefox.xpi` on the [Releases](../../releases/latest) page and choose **Add** when Firefox
+asks. That's it: updates install themselves from then on.
 
 ### Chrome
 

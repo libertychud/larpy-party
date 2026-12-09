@@ -6,9 +6,9 @@
 
   LZ.renderShell = root => {
     root.innerHTML =
-      '<div class="boardlist" id="nav"></div><div id="lz-update" hidden></div><div id="app"></div><div class="boardlist bottom" id="navb"></div>' +
+      '<div class="boardlist" id="nav"></div><div id="lz-mtop"></div><div id="lz-update" hidden></div><div id="app"></div><div class="boardlist bottom" id="navb"></div>' +
       '<footer><p class="unimportant" style="margin-top:20px;text-align:center;">larpy.party · styles from <a href="https://github.com/vichan-devel/vichan" target="_blank" rel="noopener">vichan</a> · content from <a href="/">LibertyParty</a> · [<a href="#" data-lz="useOriginal">Use the original site</a>]</p></footer>' +
-      '<div id="pv"></div><div id="msg"></div>';
+      '<div id="pv"></div><div id="msg"></div><div id="lz-mdrawer"></div>';
     document.documentElement.classList.add('desktop-style');
     const nav = document.getElementById('nav');
     new ResizeObserver(() => document.documentElement.style.setProperty('--navh', nav.offsetHeight + 'px')).observe(nav);
@@ -74,8 +74,51 @@
     return id;
   };
 
+  // MobileGQD's top bar: its icons (the gear is Feather's, MIT) and the name of the page you're on
+  const icon = (d, extra = '') =>
+    LZ.raw(
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        extra +
+        '<path d="' +
+        d +
+        '"/></svg>'
+    );
+  const ICONS = {
+    menu: icon('M3 6h18M3 12h18M3 18h18'),
+    search: icon('M21 21l-5.2-5.2', '<circle cx="10.5" cy="10.5" r="6.5"/>'),
+    gear: icon(
+      'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z',
+      '<circle cx="12" cy="12" r="3"/>'
+    )
+  };
+  const PAGE_NAMES = {
+    home: 'LibertyParty',
+    rooms: 'Rooms',
+    room: 'Rooms',
+    articles: 'Articles',
+    article: 'Articles',
+    search: 'Search',
+    bookmarks: 'Saved posts',
+    mod: 'Moderation',
+    rules: 'Rules',
+    account: 'Account'
+  };
+  const drawer = on => {
+    const d = document.getElementById('lz-mdrawer');
+    if (!d) return;
+    d.classList.toggle('on', on);
+    const cur = on && d.querySelector('a.cur');
+    if (cur) cur.scrollIntoView({ block: 'center' });
+  };
+  LZ.on('mDrawer', () => drawer(!document.querySelector('#lz-mdrawer.on')));
+  document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('#lz-mdrawer nav a')) setTimeout(() => drawer(false), 0);
+  });
+  document.addEventListener('keydown', e => e.key === 'Escape' && drawer(false));
+
   let lastNav = ['home', {}];
   LZ.renderNav = (view, params = {}) => {
+    if (view !== lastNav[0] || params !== lastNav[1]) drawer(false);
     lastNav = [view, params];
     const cur = view === 'board' || view === 'thread' ? params.tag || params.threadTag || (view === 'board' ? 'all' : null) : null;
     const onCatalog = view === 'board' && !!(params.catalog || (params.query && params.query.has('catalog')));
@@ -130,6 +173,32 @@
     const L = LZ.navLayout();
     LZ.render(document.getElementById('nav'), html`<span class="lz-acct">${zone(L.right)}</span>${zone(L.left)}`);
     LZ.render(document.getElementById('navb'), html`${zone(L.left)}`);
+
+    // MobileGQD (phones, app.css): a slim bar instead of the board list, and ☰ opens every link of the nav as a drawer
+    const bar = document.getElementById('lz-mtop'),
+      dr = document.getElementById('lz-mdrawer');
+    if (!bar || !dr) return;
+    const curTag = cur && cur !== 'all' ? LZ.tagOf(LZ.slug(cur)) || cur : null;
+    const title =
+      view === 'board' || view === 'thread' ? (curTag ? '/' + LZ.slug(curTag) + '/ - ' + curTag : '/all/ - Overboard') : PAGE_NAMES[view] || 'LibertyParty';
+    LZ.render(
+      bar,
+      html`<a href="#" class="lz-mi" data-lz="mDrawer" title="Boards and links">${ICONS.menu}${n ? html`<i class="lz-mdot"></i>` : ''}</a><b class="lz-mt">${title}</b><a class="lz-mi" href="/?lz=search" title="Search">${ICONS.search}</a><a class="lz-mi" href="#" data-lz="settings" title="Options">${ICONS.gear}</a>`
+    );
+    const row = id => {
+      if (!id.startsWith('b:')) return item(id);
+      const t = LZ.tagOf(id.slice(2));
+      return t && html`<a href="${LZ.boardHref(t)}" class="${curTag && LZ.slug(curTag) === LZ.slug(t) ? 'cur' : ''}"><b>/${LZ.slug(t)}/</b> ${customLabel(id) || t}</a>`;
+    };
+    const groups = [...L.left, ...L.right]
+      .map(g => [g.some(id => id.startsWith('b:')), g.map(row).filter(Boolean)])
+      .filter(([, links]) => links.length);
+    LZ.render(
+      dr,
+      html`<div class="lz-shade" data-lz="mDrawer"></div><nav>${groups.map(
+        ([boards, links]) => html`<div class="lz-dg">${boards ? html`<div class="lz-sec">Boards</div>` : ''}${links}</div>`
+      )}</nav>`
+    );
   };
   LZ.rerenderNav = () => LZ.renderNav(...lastNav);
   LZ.onSettings(key => {
@@ -155,6 +224,10 @@
       ].map(([v, l]) => html`<option value="${v}" ${s.timeFormat === v ? 'selected' : ''}>${l}</option>`)}</select></p>
       <p><label><input type="checkbox" data-set="forcedAnon" ${s.forcedAnon ? 'checked' : ''}> Forced anonymity</label> <span class="unimportant">(everyone shows up under one name)</span></p>
       <p style="margin-left:22px">Name to show: <input type="text" data-set="forcedAnonName" value="${s.forcedAnonName}" placeholder="Anonymous" maxlength="35" ${s.forcedAnon ? '' : 'disabled'}></p>
+      <p>On phones: <select data-set="phoneLayout">${[
+        ['gqd', 'MobileGQD (made for small screens)'],
+        ['classic', 'Classic (vichan as on desktop)']
+      ].map(([v, l]) => html`<option value="${v}" ${s.phoneLayout === v ? 'selected' : ''}>${l}</option>`)}</select> <span class="unimportant">(screens up to 600px wide)</span></p>
       <p>Replies shown per thread on board pages: <input type="number" min="0" max="50" data-set="threadReplies" value="${s.threadReplies}" style="width:60px"></p>
       <p>Max post height: <input type="number" min="0" max="10000" step="50" data-set="postMaxHeight" value="${s.postMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>
       <p>Max thread height on board pages: <input type="number" min="0" max="20000" step="100" data-set="threadMaxHeight" value="${s.threadMaxHeight}" style="width:70px"> px <span class="unimportant">(0 = no limit)</span></p>`;

@@ -15,7 +15,8 @@
     threadMaxHeight: 1200,
     customCss: '',
     navLayout: null, // see LZ.navLayout in shell.js
-    navLabels: {} // nav link id -> the user's own label for it, set in [options] → Nav
+    navLabels: {}, // nav link id -> the user's own label for it, set in [options] → Nav
+    phoneLayout: 'gqd' // screens up to 600px wide: 'gqd' (MobileGQD, made for phones) or 'classic' (vichan as on desktop)
   };
 
   LZ.normalize = v => {
@@ -23,6 +24,7 @@
     for (const k of Object.keys(out)) if (v && typeof v[k] === typeof out[k]) out[k] = v[k];
     if (!LZ.THEMES.some(t => t[0] === out.theme)) out.theme = '';
     if (!['date', 'relative'].includes(out.timeFormat)) out.timeFormat = 'date';
+    if (!['gqd', 'classic'].includes(out.phoneLayout)) out.phoneLayout = 'gqd';
     const labels = {};
     if (out.navLabels && !Array.isArray(out.navLabels))
       for (const [k, l] of Object.entries(out.navLabels)) if (typeof l === 'string' && l.trim()) labels[k] = l.trim().slice(0, LZ.NAV_LABEL_MAX);
@@ -82,6 +84,7 @@
     h.style.setProperty('--post-max', px(s.postMaxHeight));
     h.style.setProperty('--thread-max', px(s.threadMaxHeight));
     h.setAttribute('data-vtheme', s.theme || 'yotsuba_b');
+    h.classList.toggle('lz-mgqd', s.phoneLayout !== 'classic');
     const sync = themeCache.id === s.theme || !s.theme;
     const put = css => {
       if (n !== applying) return;

@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.12
+
+- A phone layout, **MobileGQD**, on screens up to 600px wide. Pick it or **Classic** (vichan's desktop layout, as it is) in [options] → General → On phones. MobileGQD is the default:
+  - A slim bar stays at the top: ☰ opens every link of your nav bar as a list (each board with its full name), then the name of the page you're on, search and [options]. A dot on ☰ means unread notifications.
+  - The post form waits behind **+ Start a New Thread** / **+ Post a Reply**, so posts are on the first screen. Opened, it's one column with the boxes the width of the screen.
+  - In threads, a floating **Reply** button opens quick reply.
+  - Smaller thumbnails, slightly bigger post text and less indentation, so post text isn't squeezed into a thin column next to a picture.
+  - Quick reply is as wide as the screen and can be dragged with a finger.
+  - Links in post headers and reactions are easier to hit on touch screens, without anything moving.
+  - The post menu's Copy, React and Mod open with a tap, below their item so they stay on the screen.
+  - Chat rooms: the message box gets the room the name box used to take.
+- On phones in either layout (held sideways too), [options] fills the screen with its tabs in a row along the top, and chat rooms fit above the browser's address bar. [options] and dialogs always open on top, even of a theme's pinned board list (with v8ch it covered the × on small screens).
+- Fixed a blank strip under the message box in chat rooms.
+
+- Expanded images now fit on your screen: no wider than the window (and inside their reply box), no taller than the window. Opened videos too. Ctrl-click or middle-click an image to see it full size in a new tab.
+- Fixed an expanded image being covered by the post's next image, or by the post's text, in posts with several files.
+- On board pages, an expanded image or video is no longer cut off at the "Thread too long" line: it pushes the rest of the thread down, and the cut moves back up when you shrink it again.
+- Attaching files: **Add files…** now adds to a list instead of replacing it, so you can pick files from different folders. You can also drag files onto the post form or paste an image.
+- Put attached images in the order you want: drag them, or use ◀ ▶. × removes one. A video always comes after the images (the site shows it last), and a post can have one video.
+
 ## 0.5.11
 
 - New icon, now with laser eyes. In Firefox it's a vector, so it stays sharp at every size.

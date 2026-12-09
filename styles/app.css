@@ -82,9 +82,21 @@ html[data-lz] div.boardlist.bottom {
   height: auto;
 }
 #lz-root .post-image.lz-full {
-  max-width: calc(100vw - 80px);
-  max-height: none;
+  max-width: var(--lz-fitw, calc(100vw - 80px));
+  max-height: calc(100vh - var(--navh, 20px) - 24px);
   float: none;
+}
+/* An expanded image or video gets a row of its own: its box stops floating and drops the fixed width multi-file boxes
+   have, so the post's other files and its text go beside or below it, never over it. The reply box may then grow to
+   the full width (its usual 94% cap would leave the picture sticking out of it). */
+#lz-root .file:has(> a.lz-img > .lz-full),
+#lz-root .file:has(> .lz-vid.open) {
+  float: none;
+  width: auto !important;
+  clear: both;
+}
+#lz-root .post.reply:has(.post-image.lz-full, .lz-vid.open video.post-image) {
+  max-width: none !important;
 }
 #lz-root .lz-zoom {
   cursor: zoom-in;
@@ -712,6 +724,70 @@ html[data-lz] .lz-pending {
   margin: 4px 0;
 }
 
+/* post form attachments: Add files… and the list of picked files (drag or ◀ ▶ to reorder, × to remove) */
+#lz-root .lz-att {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  margin-top: 3px;
+}
+#lz-root form[name='post'] .lz-att {
+  width: 322px;
+}
+#lz-root .lz-att:empty {
+  display: none;
+}
+#lz-root .lz-att-i {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 64px;
+  padding: 2px;
+  border: 1px solid var(--bd);
+  background: var(--post);
+  font-size: 11px;
+  cursor: grab;
+  user-select: none;
+}
+#lz-root .lz-att-i.vid {
+  cursor: default;
+}
+#lz-root .lz-att-i img,
+#lz-root .lz-att-ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  float: none;
+  object-fit: contain;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+}
+#lz-root .lz-att-b {
+  display: flex;
+  gap: 7px;
+  line-height: 15px;
+}
+#lz-root .lz-att-b a {
+  text-decoration: none;
+}
+#lz-root .lz-att-i.drag {
+  opacity: 0.4;
+}
+#lz-root .lz-att-i.over {
+  outline: 2px solid var(--link);
+}
+#lz-root form.lz-dropping {
+  outline: 2px dashed var(--link);
+  outline-offset: 2px;
+}
+
 /* × after a file input */
 html[data-lz] a.lz-file-clear {
   margin-left: 4px;
@@ -752,8 +828,9 @@ html[data-lz] #msg.error {
   max-height: var(--post-max, none);
   overflow: clip;
 }
+/* --lz-grow: room for expanded images and videos (LZ.growClip); with no limit set the calc is invalid, so: none */
 #lz-root .tw > .thread:not(.open) {
-  max-height: var(--thread-max, none);
+  max-height: calc(var(--thread-max, none) + var(--lz-grow, 0px));
   overflow: hidden;
 }
 #lz-root [data-over] {
@@ -1031,6 +1108,7 @@ html.inroom #app {
 #lz-root .chatin {
   display: flex;
   gap: 6px;
+  margin: 0; /* vichan gives every form a 4em bottom margin: a blank strip under the chat box */
   padding: 6px 0 8px;
 }
 /* the chat box and its buttons are plain input[type=text] / [type=button] / [type=submit], so each theme styles them like its post form */
@@ -1118,7 +1196,8 @@ html.inroom #app {
   display: none;
   position: absolute;
 }
-#lz-root .post-menu li:hover > ul {
+#lz-root .post-menu li:hover > ul,
+#lz-root .post-menu li.open > ul {
   display: block;
   left: 100%;
   top: 0;
@@ -1267,8 +1346,8 @@ html.inroom #app {
   display: none;
 }
 #lz-root .lz-vid.open video.post-image {
-  max-width: calc(100vw - 80px);
-  max-height: 90vh;
+  max-width: var(--lz-fitw, calc(100vw - 80px));
+  max-height: calc(100vh - var(--navh, 20px) - 24px);
 }
 #lz-root .cl .lz-vid {
   float: none;
@@ -1330,7 +1409,8 @@ html[data-lz] #pv .lz-vid video.post-image {
   grid-template-columns: repeat(5, auto);
   white-space: normal;
 }
-#lz-root .post-menu li:hover > ul.lz-rxmenu {
+#lz-root .post-menu li:hover > ul.lz-rxmenu,
+#lz-root .post-menu li.open > ul.lz-rxmenu {
   display: grid;
 }
 #lz-root .post-menu ul.lz-rxmenu li {
@@ -1796,5 +1876,404 @@ html[data-lz] #pv .post.reply .body {
   }
   #lz-root .lz-adm-nav .gap {
     display: none;
+  }
+}
+
+/* ===== phones: [options] → General → On phones. MobileGQD (html.lz-mgqd, the default) is made for small screens, after
+   BQRD's phone layout; Classic leaves vichan's desktop layout exactly as it is. ===== */
+#lz-root .lz-showform,
+#lz-root .lz-fab,
+#lz-mtop,
+#lz-mdrawer {
+  display: none;
+}
+
+/* [options], dialogs and the message toast stay above everything, a theme's pinned board list too (v8ch pins it at
+   z-index 99999 !important, which on a small screen covered the top of [options], × included) */
+html[data-lz] #options_handler,
+html[data-lz] .lz-modal {
+  z-index: 2147483000 !important;
+}
+html[data-lz] #msg {
+  z-index: 2147483001 !important;
+}
+
+/* both layouts, and short screens too (a phone held sideways): chat rooms fill the screen (dvh leaves out the browser's
+   own address bar), and [options] and dialogs fit on it, so you can always get back to [options] to switch */
+@media (max-width: 600px), (max-height: 500px) {
+  html.inroom #lz-root {
+    height: 100vh;
+    height: 100dvh;
+  }
+  html[data-lz] #options_handler {
+    margin: 0 !important;
+  }
+  html[data-lz] #options_handler #options_div {
+    display: flex;
+    flex-direction: column;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    margin: 0;
+    border: 0;
+    resize: none;
+    box-sizing: border-box;
+  }
+  html[data-lz] #options_handler #options_tablist {
+    display: flex;
+    flex: none;
+    width: auto;
+    height: auto;
+    padding: 0 34px 0 0;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--bd);
+  }
+  html[data-lz] #options_tablist .options_tab_icon {
+    flex: none;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  html[data-lz] #options_div .options_tab {
+    position: static;
+    flex: 1;
+    min-height: 0;
+    padding: 10px;
+  }
+  html[data-lz] #options_div .options_tab select,
+  html[data-lz] #options_div .options_tab input,
+  html[data-lz] #options_div .options_tab textarea {
+    max-width: 100%;
+  }
+  html[data-lz] #options_close {
+    font-size: 26px;
+    padding: 2px 6px;
+  }
+  html[data-lz] .lz-modal-box {
+    margin-top: 10px;
+    min-width: 0;
+    max-height: calc(100dvh - 20px);
+  }
+  html[data-lz] .lz-modal-box.wide {
+    width: auto;
+  }
+}
+
+/* ===== MobileGQD ===== */
+@media (max-width: 600px) {
+  /* a slim bar that stays on top instead of vichan's board list: ☰ (every link of the nav, as a drawer), the page's
+     name, search and [options] */
+  html.lz-mgqd[data-lz] #lz-root > #nav,
+  html.lz-mgqd[data-lz] #lz-root > #navb {
+    display: none;
+  }
+  html.desktop-style.lz-mgqd[data-lz] {
+    --navh: 0px !important;
+    scroll-padding-top: 46px;
+  }
+  html.desktop-style.lz-mgqd[data-lz] body {
+    padding-top: 0;
+  }
+  html.lz-mgqd #lz-mtop {
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    width: 100vw;
+    height: 40px;
+    margin: 0 calc(50% - 50vw) 6px;
+    box-sizing: border-box;
+    padding: 0 2px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--bd);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  }
+  html.lz-mgqd #lz-mtop .lz-mt {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 15px;
+    color: var(--title);
+  }
+  html.lz-mgqd #lz-mtop .lz-mi {
+    position: relative;
+    display: flex;
+    flex: none;
+    padding: 10px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  html.lz-mgqd #lz-mtop .lz-mdot {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d00;
+  }
+  html.lz-mgqd #lz-mdrawer.on {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+  }
+  html.lz-mgqd:has(#lz-mdrawer.on) {
+    overflow: hidden;
+  }
+  html.lz-mgqd #lz-mdrawer .lz-shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+  }
+  html.lz-mgqd #lz-mdrawer nav {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 78%;
+    max-width: 320px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--post);
+    border-right: 1px solid var(--bd);
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.4);
+  }
+  html.lz-mgqd #lz-mdrawer .lz-dg + .lz-dg {
+    border-top: 4px solid var(--bd);
+  }
+  html.lz-mgqd #lz-mdrawer nav a {
+    display: block;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--bd);
+    font-size: 15px;
+    text-decoration: none;
+  }
+  html.lz-mgqd #lz-mdrawer nav a.cur {
+    font-weight: bold;
+    background: var(--hl);
+  }
+  html.lz-mgqd #lz-mdrawer nav a b {
+    display: inline-block;
+    min-width: 84px;
+  }
+  html.lz-mgqd #lz-mdrawer .lz-sec {
+    padding: 12px 16px 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* the post form waits behind a button (vichan's hide-form.js, drawn like BQRD's) */
+  html.lz-mgqd #lz-root .lz-showform {
+    display: block;
+    margin: 10px 0;
+    padding: 12px;
+    border: 1px dashed var(--bd);
+    border-radius: 8px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+  }
+  html.lz-mgqd #lz-root .lz-showform a {
+    text-decoration: none;
+  }
+  html.lz-mgqd #lz-root .lz-showform a::before {
+    content: '+ ';
+  }
+  html.lz-mgqd #lz-root .lz-showform .lz-br,
+  html.lz-mgqd #lz-root .lz-showform.open,
+  html.lz-mgqd #lz-root .lz-showform:not(.open) ~ form[name='post'] {
+    display: none;
+  }
+  /* …and is one column: each label above its box, the boxes the width of the screen. 16px text, so phones don't zoom in
+     when you tap a box */
+  html.lz-mgqd #lz-root form[name='post'] table {
+    width: 100%;
+    margin: 6px 0;
+    border-spacing: 0;
+  }
+  html.lz-mgqd #lz-root form[name='post'] :is(tbody, tr, th, td) {
+    display: block;
+  }
+  html.lz-mgqd #lz-root form[name='post'] th {
+    padding: 8px 0 3px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 12px;
+    text-align: left;
+  }
+  html.lz-mgqd #lz-root form[name='post'] td {
+    padding: 0;
+  }
+  html.lz-mgqd #lz-root form[name='post'] td:has(> input[type='submit']) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  html.lz-mgqd #lz-root form[name='post'] td > input[type='submit'] {
+    margin-left: auto !important;
+  }
+  html.lz-mgqd #lz-root form[name='post'] :is(input[type='text'], textarea) {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    float: none !important;
+    font-size: 16px;
+  }
+  html.lz-mgqd #lz-root :is(form[name='post'], #quick-reply) input[type='submit'] {
+    padding: 7px 16px;
+    font-size: 15px;
+  }
+  html.lz-mgqd #lz-root form[name='post'] .lz-att {
+    width: auto;
+  }
+  html.lz-mgqd #lz-root form[name='post'] .lz-tags label {
+    display: inline-block;
+    padding: 3px 0;
+  }
+
+  /* threads: a floating Reply button opens quick reply */
+  html.lz-mgqd #lz-root .lz-fab {
+    display: block;
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
+    z-index: 25;
+    padding: 12px 22px;
+    border-radius: 24px;
+    background: var(--hdr);
+    background-image: var(--hdrimg);
+    color: var(--hdrtext);
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+  }
+  html.lz-mgqd:has(#quick-reply) #lz-root .lz-fab {
+    display: none;
+  }
+  html.lz-mgqd body:has(.lz-fab) {
+    padding-bottom: 70px;
+  }
+
+  /* posts: smaller thumbnails, so the text beside them isn't squeezed into a sliver, less indentation, a bit bigger text */
+  html.lz-mgqd #lz-root .post-image:not(.lz-full),
+  html.lz-mgqd #lz-root .lz-vid:not(.open) video.post-image {
+    max-width: 140px;
+    max-height: 180px;
+  }
+  html.lz-mgqd #lz-root div.post .post-image {
+    margin-right: 10px;
+  }
+  html.lz-mgqd #lz-root .file.multifile {
+    width: auto !important;
+    max-width: 160px;
+  }
+  html.lz-mgqd #lz-root .lz-vid {
+    margin: 5px 10px 10px 0;
+  }
+  html.lz-mgqd[data-lz] div.post.reply {
+    max-width: calc(100% - 8px) !important;
+    box-sizing: border-box;
+  }
+  html.lz-mgqd[data-lz] div.post div.body {
+    font-size: 14px;
+  }
+  html.lz-mgqd[data-lz] div.post.reply div.body {
+    margin-left: 0.6em;
+    padding-right: 0.6em;
+  }
+  html.lz-mgqd[data-lz] div.post {
+    padding-left: 6px;
+  }
+  html.lz-mgqd[data-lz] div.post.op {
+    margin-right: 6px;
+  }
+  html.lz-mgqd[data-lz] p.fileinfo {
+    margin-left: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  /* quick reply: the width of the screen */
+  html.lz-mgqd[data-lz] #quick-reply {
+    width: auto;
+    left: 6px;
+    right: 6px;
+    top: 6px;
+  }
+  html.lz-mgqd[data-lz] #quick-reply .handle {
+    padding: 6px 8px;
+    touch-action: none;
+  }
+  html.lz-mgqd[data-lz] #quick-reply .close-btn {
+    font-size: 20px;
+    padding: 0 4px;
+  }
+  html.lz-mgqd[data-lz] #quick-reply textarea {
+    font-size: 16px;
+  }
+
+  /* chat input: no room for the name box (your name is on your messages anyway), smaller buttons */
+  html.lz-mgqd #lz-root .chatin {
+    gap: 4px;
+  }
+  html.lz-mgqd #lz-root .chatin span.nick {
+    display: none;
+  }
+  html.lz-mgqd #lz-root .chatin a.nick {
+    flex: none;
+  }
+  html.lz-mgqd #lz-root .chatin input[type='button'],
+  html.lz-mgqd #lz-root .chatin input[type='submit'] {
+    padding: 0 10px;
+  }
+
+  /* post menu: submenus open below their item instead of beside it, so they stay on the screen */
+  html.lz-mgqd #lz-root .post-menu ul ul,
+  html.lz-mgqd #lz-root .post-menu li:hover > ul,
+  html.lz-mgqd #lz-root .post-menu li.open > ul {
+    position: static;
+    margin: 4px -4px -4px;
+    box-shadow: none;
+    border-width: 1px 0 0;
+  }
+  html.lz-mgqd #lz-root .post-menu .post-submenu {
+    width: auto;
+    min-width: 120px;
+  }
+}
+
+/* MobileGQD on touch screens: bigger targets. The small links get an invisible hit area around them, so nothing moves. */
+@media (max-width: 600px) and (pointer: coarse) {
+  html.lz-mgqd #lz-root .post-btn,
+  html.lz-mgqd #lz-root .intro a,
+  html.lz-mgqd #lz-root .lz-rx a,
+  html.lz-mgqd #lz-root a.lz-hide,
+  html.lz-mgqd #lz-root .clipbar a,
+  html.lz-mgqd #lz-root span.omitted a {
+    position: relative;
+  }
+  html.lz-mgqd #lz-root .post-btn::after,
+  html.lz-mgqd #lz-root .intro a::after,
+  html.lz-mgqd #lz-root .lz-rx a::after,
+  html.lz-mgqd #lz-root a.lz-hide::after,
+  html.lz-mgqd #lz-root .clipbar a::after,
+  html.lz-mgqd #lz-root span.omitted a::after {
+    content: '';
+    position: absolute;
+    inset: -8px -3px;
+  }
+  html.lz-mgqd #lz-root .post-menu li {
+    padding: 9px 12px;
+  }
+  html.lz-mgqd #lz-root .post-menu ul.lz-rxmenu li {
+    padding: 8px;
+    font-size: 20px;
   }
 }
